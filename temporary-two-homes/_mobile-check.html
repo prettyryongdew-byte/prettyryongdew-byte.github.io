@@ -1,15 +1,21 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
 <title>렌더 확인용</title>
-<style>body{margin:0;background:#dfe6e2;font:13px/1.4 sans-serif;padding:16px}
-.row{margin-bottom:18px}
-.lab{font-weight:700;margin-bottom:6px;color:#243a30}
-iframe{border:1px solid #a8b8b0;background:#fff;display:block}</style></head>
+<style>body{margin:0;background:#dfe6e2;font:13px/1.4 sans-serif;padding:10px}
+.row{margin:0 0 10px}
+.lab{font-weight:700;margin-bottom:4px;color:#243a30}
+.win{border:1px solid #a8b8b0;background:#fff;display:block;overflow:hidden}
+.win iframe{border:0;display:block}</style></head>
 <body>
-<div class="row"><div class="lab">360 × 780 (소형 안드로이드)</div>
-<iframe id="f360" src="./index.html" width="360" height="780"></iframe></div>
-<div class="row"><div class="lab">390 × 844 (아이폰)</div>
-<iframe id="f390" src="./index.html" width="390" height="844"></iframe></div>
-<div class="row"><div class="lab">1280 × 800 (데스크톱)</div>
-<iframe id="f1280" src="./index.html" width="1280" height="800"></iframe></div>
+<div class="row"><div class="lab">390 · 첫 화면</div>
+<div class="win" style="width:392px;height:280px"><iframe src="./index.html" width="390" height="844"></iframe></div></div>
+
+<div class="row"><div class="lab">390 · 결과 상단</div>
+<div class="win" style="width:392px;height:420px"><iframe src="./index.html" width="390" height="844" style="margin-top:-1180px"></iframe></div></div>
+
+<div class="row"><div class="lab">390 · 결과 하단</div>
+<div class="win" style="width:392px;height:420px"><iframe src="./index.html" width="390" height="844" style="margin-top:-2020px"></iframe></div></div>
+
+<div class="row"><div class="lab">1280 · 데스크톱</div>
+<div class="win" style="width:1002px;height:420px"><iframe src="./index.html" width="1000" height="900"></iframe></div></div>
 </body></html>
