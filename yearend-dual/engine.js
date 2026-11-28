@@ -467,7 +467,8 @@
     if ((num(med.general) + num(med.unlimited) + num(med.premature) + num(med.infertility)) > 0) warnings.push('의료비는 각자 총급여의 3%(A ' + Math.round(medA.threshold).toLocaleString('ko-KR') + '원, B ' + Math.round(medB.threshold).toLocaleString('ko-KR') + '원)을 넘는 금액부터 공제됩니다.');
     if (cardA.cappedTotal) warnings.push('A는 카드 소득공제 한도를 모두 채웠습니다. 남은 12월 지출은 전통시장·대중교통에서만 추가 공제됩니다.');
     if (cardB.cappedTotal) warnings.push('B는 카드 소득공제 한도를 모두 채웠습니다. 남은 12월 지출은 전통시장·대중교통에서만 추가 공제됩니다.');
-    warnings.push('배우자 명의 카드 사용액은 본인 카드로 합산되지 않습니다. 부부 합산이 아니라 각자 명의 카드 사용액으로 계산합니다.');
+    warnings.push('카드 사용액은 원칙적으로 쓴 사람의 공제로 들어갑니다. 배우자 총급여가 500만원 이하(소득금액 100만원 이하)면 배우자 카드 사용분을 한쪽으로 합칠 수 있습니다.');
+    warnings.push('연금저축·IRP·보장성보험료·월세 세액공제를 받고 있다면 결정세액이 줄어 자녀·의료비 세액공제가 일부 소멸할 수 있습니다. 금액이 크면 그만큼 배분 효과도 작아집니다.');
     warnings.push('2026년 8월 3일 발표된 세제개편안(출산·입양 세액공제 개편 등)은 국회 심의 중입니다. 이 계산은 2026년 11월 현재 시행 중인 법령 기준입니다.');
 
     return {

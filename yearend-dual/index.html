@@ -314,6 +314,10 @@ h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
       '<p>' + desc + ' ' + diffTxt + '</p></div>';
   }
 
+  function typeName(t) {
+    return t === 'debit' ? '체크·현금영수증 30%' : t === 'market' ? '전통시장·대중교통 40%' : '신용카드 15%';
+  }
+
   function cardBlock(name, c) {
     if (!c || c.salary <= 0) {
       return '<div><div class="h">' + name + '</div><div class="l"><span>총급여 0원</span><b>카드 공제 없음</b></div></div>';
@@ -367,7 +371,7 @@ h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
       '</tbody></table>';
 
     var cmpTable = '<table class="tbl"><tbody>' +
-      '<tr' + (r.compare.best === r.compare.best ? ' class="sum"' : '') + '><th>항목별 최적 배분</th><td>' + won(r.compare.best) + '</td></tr>' +
+      '<tr class="sum"><th>항목별 최적 배분</th><td>' + won(r.compare.best) + '</td></tr>' +
       '<tr><th>A에게 전부 몰아주기</th><td>' + won(r.compare.allA) + (r.compare.vsAllA ? '<span class="sm">+' + won(r.compare.vsAllA) + ' 더 냄</span>' : '') + '</td></tr>' +
       '<tr><th>B에게 전부 몰아주기</th><td>' + won(r.compare.allB) + (r.compare.vsAllB ? '<span class="sm">+' + won(r.compare.vsAllB) + ' 더 냄</span>' : '') + '</td></tr>' +
       '</tbody></table>';
@@ -399,7 +403,7 @@ h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
 
       '<h2 class="h">카드 25% 문턱 · 남은 12월 카드 선택</h2>' +
       '<div class="split">' + cardBlock('A (남편)', r.cards.a) + cardBlock('B (아내)', r.cards.b) + '</div>' +
-      '<p class="note" style="margin-top:10px">' + cardTip + ' 문턱을 넘긴 뒤에는 체크카드·현금영수증(30%)이 신용카드(15%)의 두 배입니다. 전통시장·대중교통은 40%로 별도 추가 한도가 있습니다.</p>' +
+      '<p class="note" style="margin-top:10px">' + cardTip + ' 문턱을 넘긴 뒤에는 체크카드·현금영수증(30%)이 신용카드(15%)의 두 배입니다. 전통시장·대중교통은 40%로 별도 추가 한도가 있습니다. 의료비도 결제한 사람이 공제받는 게 원칙이라, 옮기려면 결제 명의를 미리 바꿔야 합니다.</p>' +
 
       '<h2 class="h">놓치기 쉬운 것</h2>' +
       '<div class="warns"><ul>' + warnHtml + '</ul></div>' +
