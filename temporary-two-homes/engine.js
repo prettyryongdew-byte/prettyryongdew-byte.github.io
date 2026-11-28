@@ -209,7 +209,7 @@
       tax.taxableGain = gain * ratio;
       var t2 = table2Rate(holdYears, resYears);
       tax.ltRate = t2 === null ? table1Rate(holdYears) : t2;
-      tax.ltTable = t2 === null ? '표1(일반)' : '표2(1세대 1주택)';
+      tax.ltTable = t2 === null ? '표1' : '표2';
       tax.ltAmount = tax.taxableGain * tax.ltRate;
       tax.incomeAmount = Math.max(0, tax.taxableGain - tax.ltAmount);
       tax.base = Math.max(0, tax.incomeAmount - BASIC_DEDUCTION);
@@ -223,7 +223,7 @@
       tax.taxableGain = gain;
       var ltRate = holdYears < 3 ? 0 : table1Rate(holdYears);
       tax.ltRate = ltRate;
-      tax.ltTable = holdYears < 3 ? '장특공제 없음(보유 3년 미만)' : '표1(일반)';
+      tax.ltTable = holdYears < 3 ? '보유 3년 미만 · 공제 없음' : '표1';
       tax.ltAmount = tax.taxableGain * ltRate;
       tax.incomeAmount = Math.max(0, tax.taxableGain - tax.ltAmount);
       tax.base = Math.max(0, tax.incomeAmount - BASIC_DEDUCTION);
@@ -257,8 +257,10 @@
     var warnings = [];
     if (isAdjustBracket) {
       warnings.push('두 주택이 모두 조정대상지역이고 신규주택을 2026년 8월 4일 이후 취득했습니다. 2026년 10월 1일 시행된 소득세법 시행령(대통령령 제36737호)에 따라 처분기한이 2년입니다.');
+    } else if (bothAdjust && contractBeforeCut) {
+      warnings.push('두 주택이 모두 조정대상지역이지만, 조정대상지역 공고일 전(또는 2026년 8월 3일 이전) 매매계약과 계약금 지급을 증명할 수 있어 종전 규정인 3년을 적용했습니다. 계약서와 계약금 이체 내역을 보관하세요.');
     } else if (bothAdjust) {
-      warnings.push('두 주택이 모두 조정대상지역이지만 2026년 8월 3일 이전 취득(또는 매매계약 체결 + 계약금 지급 증명)에 해당해 종전 규정인 3년을 적용했습니다. 계약서와 계약금 이체 내역을 보관하세요.');
+      warnings.push('신규주택을 2026년 8월 3일 이전에 취득해 종전 규정인 3년이 적용됩니다. 2년 기한은 2026년 8월 4일 이후 취득분부터입니다.');
     }
     if (deadlinePassed) warnings.push('처분 마감일이 이미 지났습니다. 기한을 넘기면 원칙적으로 1세대 1주택 비과세를 받을 수 없습니다.');
     else if (dday <= 180) warnings.push('처분 마감일까지 ' + dday + '일 남았습니다. 잔금일이 기한을 넘기면 기한 내 양도로 보지 않습니다.');

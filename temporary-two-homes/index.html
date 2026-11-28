@@ -295,11 +295,13 @@ h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
     var t = r.tax;
     var rows = [];
     rows.push(['양도차익 (양도가 − 취득가)', won(t.totalGain)]);
+    if (t.kind === 'exempt') rows.push(['과세 대상', '없음 <span class="sm">전액 비과세</span>']);
+    if (t.kind === 'loss') rows.push(['과세 대상', '없음 <span class="sm">차익 0원</span>']);
     if (t.kind === 'high') {
       rows.push(['과세되는 양도차익 (' + pct(t.taxableRatio) + ' 안분)', won(t.taxableGain)]);
     }
     if (t.kind !== 'exempt' && t.kind !== 'loss') {
-      rows.push(['장기보유특별공제 (' + t.ltTable + ' ' + pct(t.ltRate) + ')', '− ' + won(t.ltAmount)]);
+      rows.push(['장기보유특별공제 · ' + t.ltTable + ' ' + pct(t.ltRate), '− ' + won(t.ltAmount)]);
       rows.push(['양도소득금액', won(t.incomeAmount)]);
       rows.push(['기본공제', '− ' + won(Math.min(2500000, Math.max(0, t.incomeAmount)))]);
       rows.push(['과세표준', won(t.base) + '<span class="sm">' + eok(t.base) + '</span>']);
