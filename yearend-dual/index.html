@@ -50,7 +50,7 @@ input.money{text-align:right;font-variant-numeric:tabular-nums}
 .verdict{border-radius:var(--r);padding:18px;margin-bottom:14px;border:1px solid #cbe6d5;background:var(--ok-soft)}
 .pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--ok)}
 .amt{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
-.amt small{font-size:14px;font-weight:700;color:var(--mu);margin-left:4px}
+.amt small{font-size:14px;font-weight:700;color:var(--mu);margin-left:7px}
 .vline{margin:0;font-size:13.5px;color:#41524a;line-height:1.6}
 h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
@@ -231,7 +231,7 @@ h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
   </p>
 </div>
 
-<script src="./engine.js?v=20261129b"></script>
+<script src="./engine.js?v=20261129c"></script>
 <script>
 (function () {
   'use strict';
@@ -352,13 +352,13 @@ h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
       : '지금 입력 기준으로는 한쪽에 몰아주는 것과 항목별 배분의 차이가 없습니다. 아래 항목별 안내를 확인하세요.';
 
     var itemHtml = '';
-    var kidDesc = '인적공제(1인 150만원)와 자녀세액공제를 함께 배정합니다.';
+    var kidDesc = 'A ' + r.items.children.aCount + '명 · B ' + r.items.children.bCount + '명에게 배정됩니다. 인적공제(1인 150만원)와 자녀세액공제를 함께 계산했습니다.';
     if (r.items.children.childCreditA + r.items.children.childCreditB === 0) {
       kidDesc += ' 9세 이상 자녀가 없어 자녀세액공제는 0원이고 인적공제만 반영됩니다.';
     }
     itemHtml += itemRow('자녀 (인적공제 + 자녀세액공제)', r.items.children.side, r.items.children.delta, r.items.children.altSide, kidDesc);
     itemHtml += itemRow('부양가족 (부모님 등)', r.items.deps.side, r.items.deps.delta, r.items.deps.altSide,
-      '기본공제 150만원(65세 이상 +100만원, 장애인 +200만원)이라 한계세율이 높은 쪽에 넣을수록 유리합니다.');
+      'A ' + r.items.deps.aCount + '명 · B ' + r.items.deps.bCount + '명에게 배정됩니다. 기본공제 150만원(65세 이상 +100만원, 장애인 +200만원)이라 한계세율이 높은 쪽에 넣을수록 유리합니다.');
     itemHtml += itemRow('의료비 세액공제', r.items.medical.side, r.items.medical.delta, r.items.medical.altSide,
       '총급여 3% 문턱이 낮은 쪽(소득이 적은 쪽)에 넣는 게 유리합니다. A 공제 ' + won(r.items.medical.creditA) + ' / B 공제 ' + won(r.items.medical.creditB) + '.');
 

@@ -480,6 +480,8 @@
       items: {
         children: {
           side: best.combo.kA + best.combo.jA > 0 ? 'a' : 'b',
+          aCount: best.aChildren,
+          bCount: best.bChildren,
           delta: childAlt.delta,
           altSide: childAlt.side,
           childCreditA: childCredit(best.combo.kA),
@@ -488,6 +490,8 @@
         },
         deps: {
           side: best.combo.dA > 0 ? 'a' : 'b',
+          aCount: best.combo.dA,
+          bCount: nDeps - best.combo.dA,
           delta: depAlt.delta,
           altSide: depAlt.side
         },
