@@ -128,7 +128,10 @@
     var contractBeforeCut = !!input.contractBeforeCut;
 
     // ---- 처분기한: 2년 / 3년 ----
-    var isAdjustBracket = bothAdjust && newAcq.getTime() >= parseDate(ADJUST_CUT_DATE).getTime() && !contractBeforeCut;
+    var isAdjustBracket = bothAdjust
+      && newAcq.getTime() >= parseDate(ADJUST_CUT_DATE).getTime()
+      && oldSale.getTime() >= parseDate('2026-10-01').getTime()   // 2년은 2026.10.1 이후 양도분부터
+      && !contractBeforeCut;
     var periodYears = isAdjustBracket ? 2 : 3;
     var deadline = addYears(newAcq, periodYears);
 
