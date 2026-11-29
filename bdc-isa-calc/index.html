@@ -283,7 +283,7 @@ h2.h:first-child{margin-top:0}
 
   function lineRow(r, bestKey) {
     var cls = r.key === bestKey ? ' class="pick"' : '';
-    var badge = r.key === bestKey ? ' <span class="sm" style="color:#1b6b3a">가장 유리</span>' : '';
+    var badge = r.key === bestKey ? ' <span class="sm" style="display:inline;margin-left:5px;color:#1b6b3a">가장 유리</span>' : '';
     var taxCell = r.available === false
       ? '<span class="off">가입 제한</span>'
       : fmtWon(r.tax);
