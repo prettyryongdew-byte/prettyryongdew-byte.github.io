@@ -435,10 +435,13 @@ details.faq p b{color:var(--ac)}
     if (!keep) {
       var rg = dep.regional;
       html += '<div class="card"><h2 class="h">탈락하면 내는 돈 (지역가입자)</h2>';
-      html += '<div class="plan"><div class="big">월 ' + fmtWon(rg.monthlyMin) + ' 안팎</div>';
-      html += '<p>건강보험료 ' + fmtWon(rg.health) + ' + 장기요양 ' + fmtWon(rg.ltc) + ' — 소득분만 계산한 값입니다. '
-        + '재산분이 더해지고, 소득이 적어도 2026년 최저보험료 20,160원부터 시작합니다.</p>';
-      html += '<p>연 부담은 약 <b>' + fmtWon(rg.monthlyMin * 12) + '</b>. 실제 금액은 공단 모의계산이나 고지서로 확인하세요.</p>';
+      html += '<div class="plan"><div class="big">소득분 월 ' + fmtWon(rg.monthlyMin) + '</div>';
+      html += '<p>건강보험료 ' + fmtWon(rg.health) + ' + 장기요양 ' + fmtWon(rg.ltc) + ' — 소득만으로 계산한 값입니다. '
+        + '재산분은 따로 붙고, 소득이 적어도 2026년 최저보험료 20,160원부터 시작합니다.</p>';
+      if (dep.property > 0) {
+        html += '<p>재산세 과세표준 ' + fmtEok(dep.property) + '에 대한 <b>재산분이 더해지면 실제 고지액은 이보다 큽니다</b>. 재산이 많을수록 차이가 커집니다.</p>';
+      }
+      html += '<p>연 부담은 소득분만 약 <b>' + fmtWon(rg.monthlyMin * 12) + '</b>. 실제 금액은 공단 모의계산이나 고지서로 확인하세요.</p>';
       html += '</div>';
       html += '</div>';
     }
