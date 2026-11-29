@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BDC 전용계좌 9.9% vs 생산적금융 ISA 0% 배당 실수령 비교 (2027년 신설·정부안)</title>
+<meta name="description" content="2027년 신설 예정인 BDC 전용계좌(배당 9% 분리과세, 지방세 포함 9.9%)와 생산적금융 ISA(이자·배당 전액 비과세)에 같은 배당을 넣었을 때 세후 실수령이 얼마나 다른지, 일반 계좌 15.4%·금융소득종합과세(2,000만원 초과)와 나란히 비교합니다.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://prettyryongdew-byte.github.io/bdc-isa-calc/">
+<style>
+:root{
+  --bg:#ffffff; --panel:#ffffff; --soft:#f5f8f7; --line:#e4e9e7;
+  --tx:#111c17; --mu:#66756d; --ac:#163d2c; --ac2:#2b6a4d; --ac-soft:#e9f2ed;
+  --warn:#8a4b00; --warn-soft:#fff6e6; --bad:#a3312c; --bad-soft:#fdeceb;
+  --ok:#1b6b3a; --ok-soft:#e8f5ed; --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font:16px/1.62 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  padding:0 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+.top{text-align:center;margin-bottom:20px}
+.badge{display:inline-block;background:var(--ac-soft);color:var(--ac2);font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:999px}
+h1{font-size:23px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.02em}
+.sub{margin:0;color:var(--mu);font-size:14px}
+.meta{margin:14px 0 0;font-size:12px;color:var(--mu);line-height:1.7}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;font-weight:800;color:var(--ac)}
+.step i{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field.off{display:none}
+.lab{font-size:13px;font-weight:700;color:#33443b}
+.hint{font-size:11.5px;color:var(--mu);font-weight:500;line-height:1.55;display:block}
+input.money,select.sel{
+  width:100%;height:46px;padding:0 12px;border:1.4px solid #d7dedb;border-radius:10px;
+  background:#fff;color:var(--tx);font:inherit;font-size:16px;font-weight:600;
+}
+input.money{text-align:right;font-variant-numeric:tabular-nums}
+select.sel{font-size:15px;padding:0 8px}
+input:focus,select:focus{outline:none;border-color:var(--ac2);box-shadow:0 0 0 3px rgba(43,106,77,.12)}
+.read{font-size:11.5px;color:var(--ac2);font-weight:700;min-height:15px;text-align:right}
+.btn{width:100%;height:54px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;
+  font-size:17px;font-weight:800;cursor:pointer;margin:4px 0 10px;box-shadow:0 8px 18px -12px rgba(22,61,44,.7)}
+.btn:hover{background:#0f2e21}
+#out[hidden]{display:none}
+.err{background:var(--bad-soft);border:1px solid #f2cdc9;color:#7a2a25;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.err ul{margin:6px 0 0;padding-left:18px}
+.verdict{border-radius:var(--r);padding:18px;margin-bottom:14px;border:1px solid #cbe6d5;background:var(--ok-soft)}
+.verdict.cut{border-color:#f0dcb8;background:var(--warn-soft)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--ok)}
+.verdict.cut .pill{color:var(--warn)}
+.amt{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.amt small{font-size:14px;font-weight:700;color:var(--mu);margin-left:7px}
+.vline{margin:0;font-size:13.5px;color:#41524a;line-height:1.6}
+h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
+h2.h:first-child{margin-top:0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:600;color:#41524a}
+.tbl td{text-align:right;font-weight:700;white-space:nowrap}
+.tbl tr:last-child th,.tbl tr:last-child td{border-bottom:0}
+.tbl tr.pick th,.tbl tr.pick td{background:var(--ok-soft);font-weight:800;color:var(--ac)}
+.tbl tr.pick th{border-radius:8px 0 0 8px;padding-left:8px}
+.tbl tr.pick td:last-child{border-radius:0 8px 8px 0;padding-right:8px}
+.tbl .sm{display:block;font-size:11px;font-weight:500;color:var(--mu);white-space:normal}
+.tbl .off{color:var(--mu);font-weight:600}
+.split{display:flex;gap:12px;flex-wrap:wrap}
+.split>div{flex:1 1 220px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.split .h{font-size:12.5px;font-weight:800;color:var(--ac2);margin-bottom:6px}
+.split .l{font-size:12.5px;color:#48584f;display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.split .l b{font-variant-numeric:tabular-nums}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:var(--soft);margin-top:10px}
+.plan .big{font-size:14px;font-weight:800;color:var(--ac)}
+.plan p{margin:6px 0 0;font-size:12.5px;color:#48584f;line-height:1.65}
+.plan ol{margin:8px 0 0;padding-left:18px}
+.plan li{font-size:12.5px;color:#48584f;line-height:1.7}
+.note{font-size:12px;color:var(--mu);line-height:1.65}
+.warns{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.warns ul{margin:0;padding-left:18px}
+.warns li{font-size:12.5px;color:#48584f;line-height:1.65;margin-bottom:7px}
+.warns li:last-child{margin-bottom:0}
+.warns li.bad{color:#7a2a25}
+.warns li.warn{color:#6d3d00}
+.foot{margin-top:22px;font-size:11.5px;color:var(--mu);line-height:1.75;border-top:1px dashed var(--line);padding-top:14px}
+.foot b{color:#41524a}
+.cta{display:block;text-decoration:none;color:inherit;border:1px solid #cbe6d5;background:var(--ac-soft);border-radius:12px;padding:14px 16px;margin-top:14px}
+.cta .t{font-size:13.5px;font-weight:800;color:var(--ac)}
+.cta .d{font-size:12px;color:#41524a;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge">무료 계산기 · 2027년 신설 계좌(정부안)</span>
+    <h1>BDC 9.9% vs 생산적금융 ISA 0%<br>배당 실수령 비교</h1>
+    <p class="sub">같은 배당을 어느 계좌에 담을 때 세후로 가장 많이 남는지, 한도를 넘기면 얼마가 새는지 계산합니다.</p>
+    <p class="meta">2026년 세제개편안 정부안(2026.9.1 국무회의 확정) · 조세특례제한법 개정안 §91의29(생산적금융 ISA)·§91의30(BDC) · 의안번호 2221039<br>2026-11-29 기준 국회 소관위 심사 중 — <b>법이 아니므로 아직 가입할 수 없습니다</b>.</p>
+  </header>
+
+  <form id="f" autocomplete="off" novalidate>
+    <section class="card">
+      <h2 class="step"><i>1</i>배당 규모</h2>
+      <div class="field">
+        <label class="lab" for="mode">입력 방식</label>
+        <select class="sel" id="mode">
+          <option value="yield" selected>투자원금 × 배당수익률</option>
+          <option value="amount">연 배당소득을 직접 입력</option>
+        </select>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="principal">투자원금</label>
+          <input class="money" id="principal" inputmode="numeric" value="3,000" aria-describedby="principalRead">
+          <div class="read" id="principalRead"></div>
+          <span class="hint">이 돈을 어느 계좌에 담을지 비교합니다. 계좌 한도에 얼마나 들어가는지 계산하는 기준입니다.</span>
+        </div>
+        <div class="field" id="yieldField">
+          <label class="lab" for="yieldRate">연 배당수익률 (%)</label>
+          <input class="money" id="yieldRate" inputmode="decimal" value="4">
+          <span class="hint">배당수익률 = 1년 배당금 ÷ 투자원금. 국내 고배당 ETF는 대개 2~5%입니다.</span>
+        </div>
+        <div class="field off" id="divField">
+          <label class="lab" for="dividend">연 배당소득</label>
+          <input class="money" id="dividend" inputmode="numeric" value="" aria-describedby="dividendRead">
+          <div class="read" id="dividendRead"></div>
+          <span class="hint">세전 기준, 1년 동안 받은 배당 전부입니다.</span>
+        </div>
+      </div>
+      <div class="read" id="calcRead" style="text-align:left;min-height:0"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><i>2</i>계좌에 남은 한도</h2>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="bdcRoom">BDC 전용계좌 남은 납입한도</label>
+          <input class="money" id="bdcRoom" inputmode="numeric" value="10,000" aria-describedby="bdcRoomRead">
+          <div class="read" id="bdcRoomRead"></div>
+          <span class="hint">평생 1억원까지. 이미 넣은 돈이 있으면 빼고 적으세요.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="isaRoom">생산적금융 ISA 올해 남은 한도</label>
+          <input class="money" id="isaRoom" inputmode="numeric" value="2,000" aria-describedby="isaRoomRead">
+          <div class="read" id="isaRoomRead"></div>
+          <span class="hint">연 2,000만원(총 2억원). 못 채운 한도는 다음 해로 넘어갑니다.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><i>3</i>세금 판정에 필요한 소득 <span class="hint" style="font-weight:500">(선택)</span></h2>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="otherFinancial">올해 다른 이자·배당소득</label>
+          <input class="money" id="otherFinancial" inputmode="numeric" value="0" aria-describedby="otherFinancialRead">
+          <div class="read" id="otherFinancialRead"></div>
+          <span class="hint">예금 이자, 다른 배당. 이것까지 합쳐 2,000만원을 넘으면 종합과세입니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="otherIncome">배당 외 종합소득금액</label>
+          <input class="money" id="otherIncome" inputmode="numeric" value="" placeholder="모르면 비워 두세요" aria-describedby="otherIncomeRead">
+          <div class="read" id="otherIncomeRead"></div>
+          <span class="hint">종합과세일 때만 씁니다. 근로소득금액 = 총급여 − 근로소득공제.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="isaType">현행 ISA 유형 <span class="hint" style="font-weight:500">(참고 비교용)</span></label>
+          <select class="sel" id="isaType">
+            <option value="normal" selected>일반형 (비과세 200만원)</option>
+            <option value="seomin">서민·농어민형 (비과세 400만원)</option>
+          </select>
+          <span class="hint">지금 가입해 운용 중인 ISA의 비과세 한도입니다.</span>
+        </div>
+      </div>
+    </section>
+
+    <button class="btn" id="go" type="button">세후 배당 비교하기</button>
+  </form>
+
+  <div id="out" hidden>
+    <div id="verdict"></div>
+    <div id="body"></div>
+  </div>
+
+  <a class="cta" href="https://smart-kmom.tistory.com/" target="_blank" rel="noopener">
+    <div class="t">BDC 전용계좌, 9% 세금만 보고 들어가면 안 되는 이유 →</div>
+    <div class="d">비상장 벤처 60% 이상, 폐쇄형 5년, 배당 재원과 유동성까지 점검 기준을 스마트케이맘 블로그에 정리했습니다.</div>
+  </a>
+
+  <div class="foot" id="foot">
+    <b>이 계산기가 반영한 것</b><br>
+    · BDC 전용계좌: 배당소득 9% 분리과세 + 지방소득세 10% = <b>9.9%</b>, 납입한도 1억원, 2029.12.31.까지 배당분<br>
+    · 생산적금융 ISA: 계좌 안 이자·배당소득 <b>전액 비과세</b>, 연 2,000만원·총 2억원, 최소 3년<br>
+    · 일반 위탁계좌: 배당 원천징수 14% + 지방소득세 1.4% = <b>15.4%</b>. 금융소득(이자+배당) 2,000만원 초과 시 다른 종합소득과 합산해 6~45% 누진세율(소득세법 §55①)을 적용하고, 배당 때문에 늘어난 세액만 배당의 세금으로 계산<br>
+    · 현행 ISA(참고): 일반형 200만원·서민형 400만원까지 비과세, 초과분 9.9%<br><br>
+    <b>반영하지 않은 것</b><br>
+    · 종합과세의 소득공제·세액공제·표준세액공제. 배당 외 종합소득을 넣어도 공제는 빼지 않아 실제 세금보다 <b>다소 높게</b> 나올 수 있습니다.<br>
+    · 건강보험료(피부양자 탈락·보수 외 소득월액). 배당이 늘면 보험료가 따로 붙습니다.<br>
+    · BDC 매도차익의 과세 방식. 이 계산기는 배당소득(분배금)만 다루며, 매도차익 처리는 시행령에서 확인해야 합니다.<br>
+    · 현행 ISA의 손익통산(계좌 순이익 기준)과 만기·중도인출 추징, 생산적금융 ISA의 청년형 소득공제, 계좌별 실제 상품 출시 여부.<br><br>
+    두 계좌 모두 2026.9.1 정부안이며 2026-11-29 현재 국회 심사 중입니다. 국회 의결·공포와 시행령에 따라 한도·세율·시행일이 달라질 수 있고, 통과되지 않을 수도 있습니다. 투자 권유가 아니며 판단과 책임은 본인에게 있습니다. 입력한 값은 서버로 전송되지 않고 저장되지도 않습니다.
+  </div>
+</div>
+
+<script src="engine.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var f = $('f'), out = $('out');
+
+  function manToWon(v) {
+    var n = Number(String(v == null ? '' : v).replace(/[,\s원만]/g, ''));
+    return isFinite(n) ? Math.round(n * 10000) : 0;
+  }
+  function group(n) {
+    var s = String(Math.round(Math.abs(n || 0))), o = '';
+    for (var i = 0; i < s.length; i++) {
+      o += s.charAt(i);
+      var left = s.length - i;
+      if (left > 1 && (left - 1) % 3 === 0) o += ',';
+    }
+    return (n < 0 ? '-' : '') + o;
+  }
+  function fmtNum(n) { return group(n); }
+  function fmtWon(n) {
+    n = Math.round(n || 0);
+    if (n === 0) return '0원';
+    var man = Math.floor(n / 10000), rest = n % 10000;
+    if (man === 0) return fmtNum(rest) + '원';
+    return fmtNum(man) + '만' + (rest ? ' ' + fmtNum(rest) + '원' : '원');
+  }
+  function fmtMan(n) { return fmtNum(Math.round((n || 0) / 10000)) + '만원'; }
+  function pct(r) { return (Math.round((r || 0) * 1000) / 10) + '%'; }
+
+  function bindRead(id, readId, kind) {
+    var el = $(id), rd = $(readId);
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value || '').trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      var w = manToWon(raw);
+      rd.textContent = kind === 'won' ? fmtWon(w) : (kind === 'pct' ? '' : fmtMan(w));
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  bindRead('principal', 'principalRead');
+  bindRead('bdcRoom', 'bdcRoomRead');
+  bindRead('isaRoom', 'isaRoomRead');
+  bindRead('otherFinancial', 'otherFinancialRead');
+  bindRead('otherIncome', 'otherIncomeRead');
+  bindRead('dividend', 'dividendRead');
+
+  function syncMode() {
+    var amount = $('mode').value === 'amount';
+    $('yieldField').classList.toggle('off', amount);
+    $('divField').classList.toggle('off', !amount);
+  }
+  $('mode').addEventListener('change', function () { syncMode(); render(); });
+
+  function collect() {
+    var mode = $('mode').value;
+    var principal = manToWon($('principal').value);
+    var yieldRate = Number(String($('yieldRate').value || '').replace(/[,\s%]/g, '')) || 0;
+    return {
+      mode: mode,
+      principal: principal,
+      yieldRate: yieldRate,
+      dividend: mode === 'amount' ? manToWon($('dividend').value) : 0,
+      bdcRoom: String($('bdcRoom').value || '').trim() === '' ? null : manToWon($('bdcRoom').value),
+      isaRoom: String($('isaRoom').value || '').trim() === '' ? null : manToWon($('isaRoom').value),
+      otherFinancial: manToWon($('otherFinancial').value),
+      otherIncome: String($('otherIncome').value || '').trim() === '' ? null : manToWon($('otherIncome').value),
+      isaType: $('isaType').value
+    };
+  }
+
+  function lineRow(r, bestKey) {
+    var cls = r.key === bestKey ? ' class="pick"' : '';
+    var badge = r.key === bestKey ? ' <span class="sm" style="color:#1b6b3a">가장 유리</span>' : '';
+    var taxCell = r.available === false
+      ? '<span class="off">가입 제한</span>'
+      : fmtWon(r.tax);
+    var netCell = r.available === false ? '<span class="off">—</span>' : fmtWon(r.net);
+    var rateCell = r.available === false ? '<span class="off">—</span>' : pct(r.rate);
+    return '<tr' + cls + '><th>' + r.name + badge + '<span class="sm">' + r.rateLabel + ' · ' + r.note + '</span></th>'
+      + '<td>' + taxCell + '</td><td>' + netCell + '</td><td>' + rateCell + '</td></tr>';
+  }
+
+  function render() {
+    var raw = collect();
+    if (raw.mode === 'yield') {
+      var d = Math.round(raw.principal * (raw.yieldRate / 100));
+      $('calcRead').textContent = raw.principal > 0 && raw.yieldRate > 0 ? '연 배당소득 ' + fmtWon(d) : '';
+    } else {
+      $('calcRead').textContent = '';
+    }
+
+    var errs = BI.validate({
+      principal: $('principal').value, yieldRate: $('yieldRate').value, dividend: $('dividend').value,
+      bdcRoom: $('bdcRoom').value, isaRoom: $('isaRoom').value,
+      otherFinancial: $('otherFinancial').value, otherIncome: $('otherIncome').value
+    });
+    var res = BI.analyze(raw);
+
+    var errHtml = '';
+    if (errs.length) {
+      errHtml += '<div class="err"><b>입력을 확인해 주세요.</b><ul>';
+      errs.forEach(function (e) { errHtml += '<li>' + e + '</li>'; });
+      errHtml += '</ul></div>';
+    }
+
+    // ---- 판정 ----
+    var comp = res.comprehensive;
+    var v = '<div class="verdict' + (comp ? ' cut' : '') + '">';
+    if (comp) {
+      v += '<span class="pill">금융소득 2,000만원 초과 · 종합과세</span>';
+      v += '<div class="amt">' + fmtWon(res.general.tax) + '<small>배당 ' + fmtWon(res.dividend) + '에 붙는 세금</small></div>';
+      v += '<p class="vline">금융소득이 ' + BI.fmtManWon(res.finTotal) + '으로 2,000만원을 넘어 배당 전액이 종합소득에 합산됩니다. '
+        + '한계세율 ' + pct(res.generalDetail.marginalRate) + ' 구간이라 실효 ' + pct(res.general.rate) + ', 세후 실수령은 ' + fmtWon(res.general.net) + '입니다. '
+        + '이 경우 BDC 전용계좌와 생산적금융 ISA는 <b>가입 자체가 막힙니다</b>(직전 3개 과세기간 중 금융소득종합과세 이력).</p>';
+    } else if (res.dividend === 0) {
+      v += '<span class="pill">배당 규모를 넣어 주세요</span>';
+      v += '<div class="amt">0원<small>비교할 배당이 없습니다</small></div>';
+      v += '<p class="vline">1번 칸에 투자원금과 배당수익률(또는 배당소득)을 넣으면 세 계좌의 세후 실수령이 나옵니다.</p>';
+    } else {
+      v += '<span class="pill">한도 배분 시 세후 배당 최대</span>';
+      v += '<div class="amt">' + fmtWon(res.plan.net) + '<small>배당 ' + fmtWon(res.dividend) + ' 중 세금 ' + fmtWon(res.plan.tax) + '</small></div>';
+      if (res.plan.saving > 0) {
+        v += '<p class="vline">한 계좌에 몰아넣는다면 <b>' + res.best.name + '</b>가 가장 유리하고(세금 ' + fmtWon(res.best.tax) + '), '
+          + '일반 계좌에 그대로 두면 세금 ' + fmtWon(res.general.tax) + '입니다. 한도에 맞춰 나눠 담으면 세금 '
+          + fmtWon(res.plan.tax) + '으로 줄어 <b>' + fmtWon(res.plan.saving) + ' 더 받습니다</b>.</p>';
+      } else {
+        v += '<p class="vline">배당이 한도 안이라 어느 계좌에 넣어도 세금 차이가 크지 않습니다. ' + res.best.name + '의 실효세율은 ' + pct(res.best.rate) + '입니다.</p>';
+      }
+    }
+    v += '</div>';
+
+    // ---- 비교표 ----
+    var body = '';
+    if (res.dividend > 0) {
+      var bestKey = comp ? '' : res.best.key;
+      body += '<div class="card"><h2 class="h">같은 배당, 계좌별 세후 실수령</h2>';
+      body += '<table class="tbl"><tr><th>계좌</th><td>세금</td><td>실수령</td><td>실효세율</td></tr>';
+      body += lineRow(res.general, bestKey);
+      body += lineRow(res.bdc, bestKey);
+      body += lineRow(res.pisa, bestKey);
+      body += lineRow(res.curIsa, '');
+      body += '</table>';
+      body += '<p class="note" style="margin:10px 0 0">세금은 지방소득세를 포함한 값입니다. 현행 ISA는 지금 가입해 쓸 수 있는 계좌로, 참고용으로 함께 계산했습니다.</p>';
+
+      // 계좌별 한도 적용 내역
+      if (!comp) {
+        body += '<div class="split" style="margin-top:12px">';
+        if (res.bdc.covered < res.dividend) {
+          body += '<div><div class="h">BDC 전용계좌</div>'
+            + '<div class="l"><span>한도 안 배당 (9.9%)</span><b>' + fmtWon(res.bdc.covered) + '</b></div>'
+            + '<div class="l"><span>한도 밖 배당 (15.4%)</span><b>' + fmtWon(res.bdc.excess) + '</b></div></div>';
+        }
+        if (res.pisa.covered < res.dividend) {
+          body += '<div><div class="h">생산적금융 ISA</div>'
+            + '<div class="l"><span>한도 안 배당 (0%)</span><b>' + fmtWon(res.pisa.covered) + '</b></div>'
+            + '<div class="l"><span>한도 밖 배당 (15.4%)</span><b>' + fmtWon(res.pisa.excess) + '</b></div></div>';
+        }
+        body += '</div>';
+      }
+      body += '</div>';
+
+      // ---- 배분 계획 ----
+      body += '<div class="card"><h2 class="h">한도를 채우는 순서</h2>';
+      if (comp) {
+        body += '<p class="note">금융소득 2,000만원 초과 구간에서는 두 계좌를 열 수 없습니다. 이자·배당을 2,000만원 아래로 관리하는 것이 먼저이고, 그다음이 계좌 선택입니다.</p>';
+      } else {
+        body += '<div class="plan"><div class="big">세후 배당 ' + fmtWon(res.plan.net) + ' (세금 ' + fmtWon(res.plan.tax) + ')</div>';
+        body += '<table class="tbl" style="margin-top:8px">';
+        body += '<tr><th>순서</th><td>담는 원금</td><td>배당</td><td>세금</td></tr>';
+        res.plan.tranches.forEach(function (t, i) {
+          body += '<tr><th>' + (i + 1) + '. ' + t.name + '</th><td>' + fmtMan(t.principal) + '</td><td>' + fmtWon(t.dividend) + '</td><td>' + fmtWon(t.tax) + '</td></tr>';
+        });
+        body += '</table>';
+        body += '<p>비과세인 생산적금융 ISA를 먼저 채우고, 다음이 현행 ISA의 200만원(서민형 400만원) 비과세, 그다음 BDC 전용계좌 9.9% 순서입니다. '
+          + '일반 계좌는 마지막입니다.</p>';
+        body += '<p>현행 ISA 칸은 이미 그 계좌를 갖고 있을 때만 해당합니다. BDC와 생산적금융 ISA는 <b>2027년 1월 1일 이후 신규 가입분</b>부터라 올해 안에 할 일은 없습니다.</p>';
+        body += '</div>';
+      }
+      body += '</div>';
+
+      // ---- 계산 근거 ----
+      body += '<div class="card"><h2 class="h">세금은 이렇게 계산했습니다</h2>';
+      body += '<table class="tbl">';
+      body += '<tr><th>일반 계좌 <span class="sm">' + (comp ? '종합과세' : '15.4% 원천징수') + '</span></th><td>' + fmtWon(res.general.tax) + '</td></tr>';
+      if (comp) {
+        body += '<tr><th>합산 종합소득금액 <span class="sm">배당 외 ' + fmtMan(res.input.otherIncome || 0) + ' + 금융소득 ' + fmtMan(res.finTotal) + '</span></th><td>' + fmtMan(res.generalDetail.baseWith) + '</td></tr>';
+        body += '<tr><th>배당이 늘린 국세 <span class="sm">한계세율 ' + pct(res.generalDetail.marginalRate) + '</span></th><td>' + fmtWon(res.generalDetail.national) + '</td></tr>';
+        body += '<tr><th>지방소득세 10%</th><td>' + fmtWon(res.generalDetail.local) + '</td></tr>';
+      } else {
+        body += '<tr><th>국세 14%</th><td>' + fmtWon(Math.round(res.dividend * 0.14)) + '</td></tr>';
+        body += '<tr><th>지방소득세 1.4%</th><td>' + fmtWon(Math.round(res.dividend * 0.014)) + '</td></tr>';
+      }
+      body += '<tr><th>BDC 9% + 지방 0.9%</th><td>' + (res.bdc.available ? fmtWon(Math.round(res.bdc.covered * 0.099)) : '—') + '</td></tr>';
+      body += '<tr><th>생산적금융 ISA 비과세</th><td>' + (res.pisa.available ? fmtWon(res.pisa.covered) + ' <span class="sm">세금 0원</span>' : '—') + '</td></tr>';
+      body += '</table>';
+      body += '<p class="note" style="margin:10px 0 0">BDC의 9%는 배당을 받을 때 원천징수로 끝나는 분리과세이고, 생산적금융 ISA의 비과세는 계좌 안에서 발생한 이자·배당에 붙습니다. '
+        + '둘 다 금융소득종합과세 대상에서는 빠지지만, 가입 자체가 금융소득종합과세 이력자에게 막혀 있습니다.</p>';
+      body += '</div>';
+    }
+
+    // ---- 경고 ----
+    if (res.warnings.length) {
+      body += '<div class="card"><h2 class="h">확인할 점</h2><div class="warns"><ul>';
+      res.warnings.forEach(function (w) {
+        body += '<li class="' + (w.level === 'info' ? '' : w.level) + '">' + w.text + '</li>';
+      });
+      body += '</ul></div></div>';
+    }
+
+    $('verdict').innerHTML = v;
+    $('body').innerHTML = errHtml + body;
+    out.hidden = false;
+  }
+
+  var timer = null;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(render, 120);
+  }
+  ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, schedule); });
+  $('go').addEventListener('click', function () {
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  syncMode();
+  render();
+})();
+</script>
+</body>
+</html>
