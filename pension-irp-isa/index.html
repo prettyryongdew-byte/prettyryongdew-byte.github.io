@@ -392,8 +392,8 @@ h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
     } else {
       body += '<div class="plan"><div class="big">기본 한도는 이미 가득 찼습니다</div><p>올해 900만원(연금저축 600만원 포함)을 다 채웠습니다. 더 넣어도 세액공제는 늘지 않으니, 1,800만원 납입한도 안에서 필요하면 넣되 공제는 다음 해로 보세요.</p></div>';
     }
-    if (res.fill.isaExtraRoom > 0) {
-      body += '<p class="note" style="margin:10px 0 0">ISA 만기자금이 더 있다면, ' + fmtMan(res.fill.isaTransferForExtra) + '을 전환해 추가한도 ' + fmtMan(res.fill.isaExtraRoom) + '을 더 받을 수 있습니다(60일 이내, 옮긴 해만).</p>';
+    if (res.fill.isaExtraRoom > 0 && (res.fill.baseRoom === 0 || res.accounts.isaToRetirement || res.accounts.isaToSavings)) {
+      body += '<p class="note" style="margin:10px 0 0">ISA 만기자금이 있다면, ' + fmtMan(res.fill.isaTransferForExtra) + '을 전환해 기본 한도 위에 ' + fmtMan(res.fill.isaExtraRoom) + '을 더 받을 수 있습니다(만기 후 60일 이내, 옮긴 해만).</p>';
     }
     body += '</div>';
 
