@@ -240,21 +240,8 @@ details.faq p b{color:var(--ac)}
     var s = String(Math.round(n || 0));
     return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
-  function fmtWon(n) {
-    n = Math.round(n || 0);
-    if (n === 0) return '0원';
-    var man = Math.floor(n / 10000), rest = n % 10000;
-    if (man === 0) return fmtNum(rest) + '원';
-    if (rest === 0) return fmtNum(man) + '만원';
-    return fmtNum(man) + '만 ' + fmtNum(rest) + '원';
-  }
-  function fmtEok(n) {
-    n = Math.round(n || 0);
-    var eok = Math.floor(n / 100000000), man = Math.round((n % 100000000) / 10000);
-    if (eok && man) return eok + '억 ' + fmtNum(man) + '만원';
-    if (eok) return eok + '억원';
-    return fmtWon(n);
-  }
+  function fmtWon(n) { return FL.fmtManWon(n); }
+  function fmtEok(n) { return FL.fmtManWon(n); }
   function pct(v) {
     var s = (Math.round(v * 100) / 100).toFixed(2);
     return s.replace(/0+$/, '').replace(/\.$/, '') + '%';
@@ -315,8 +302,10 @@ details.faq p b{color:var(--ac)}
     v += '<span class="pill">' + (taxable ? '증여세 과세 대상' : '증여세 과세 제외') + '</span>';
     v += '<div class="amt">' + fmtWon(res.shortfall) + '<small>연간 이자 차액</small></div>';
     if (taxable) {
-      v += '<p class="vline">기준금액 1,000만 원 이상이라 <b>차액 전액</b>이 증여재산가액입니다. 남은 공제를 빼고 '
-        + fmtWon(g.taxBase) + '에 세금이 붙습니다' + (g.tax > 0 ? ' — 예상 증여세 <b>' + fmtWon(g.tax) + '</b>' : ' — 공제 안이라 증여세는 0원입니다') + '.</p>';
+      v += '<p class="vline">기준금액 1,000만 원 이상이라 <b>차액 전액</b>이 증여재산가액입니다. '
+        + (g.taxBase > 0
+          ? '남은 공제를 빼고 ' + fmtWon(g.taxBase) + '에 세금이 붙습니다 — 예상 증여세 <b>' + fmtWon(g.tax) + '</b>.'
+          : '남은 공제(' + fmtWon(g.deductionRemaining) + ') 안이라 과세표준이 0원, 증여세도 0원입니다. 신고 대상인지는 확인하세요.') + '</p>';
     } else {
       v += '<p class="vline">기준금액 1,000만 원 미만이라 증여세 대상이 아닙니다. 여기까지 <b>' + fmtWon(res.thresholdGap)
         + '</b> 더 벌어질 수 있어요. 무이자로 빌릴 수 있는 원금은 <b>' + fmtWon(res.interestFreeLimit) + '</b>까지입니다.</p>';
