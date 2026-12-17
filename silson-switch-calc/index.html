@@ -470,8 +470,8 @@ details.faq p b{color:var(--ac)}
       html += '<div class="split">';
       html += '<div><div class="h">4년 차부터</div>'
         + line('정상 보험료', mw(sw.gen5Premium))
-        + line('유지 대비 월', (sw.afterMonthDiff > 0 ? '+' : '−') + mw(Math.abs(sw.afterMonthDiff)))
-        + line('유지 대비 연', (sw.afterYearDiff > 0 ? '+' : '−') + mw(Math.abs(sw.afterYearDiff))) + '</div>';
+        + line('유지 대비 월', mw(Math.abs(sw.afterMonthDiff)) + (sw.afterMonthDiff > 0 ? ' 더 냄' : ' 덜 냄'))
+        + line('유지 대비 연', mw(Math.abs(sw.afterYearDiff)) + (sw.afterYearDiff > 0 ? ' 더 냄' : ' 덜 냄')) + '</div>';
       html += '<div><div class="h">손익이 뒤집히는 때</div>'
         + line('3년 절감', mw(sw.save3))
         + line('분기점', sw.breakEvenMonth === null ? '없음(계속 유리)' : sw.breakEvenMonth + '개월 (약 ' + sw.breakEvenYear + '년)')
