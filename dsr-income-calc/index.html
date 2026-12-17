@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 DSR 소득산정·주담대 한도 계산기｜성과급 20%·30% 평균소득·스트레스 DSR 3.0%·1월 25일 경과조치</title>
+<meta name="description" content="2027년 1월 25일 시행 예정인 DSR 소득산정 개정(금감원 2026.12.11 사전예고안)으로 내 주담대 한도가 얼마가 되는지 계산합니다. 최근 소득이 직전보다 20%·30% 넘게 늘었을 때 2개년·3개년 평균으로 낮춰 잡히는 금액, 스트레스 DSR 수도권 3.0%·지방 0.75%, DSR 40%, 주택가격별 상한 6억·4억·2억, 1월 24일 접수 경과조치까지 한 화면에.">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="canonical" href="https://prettyryongdew-byte.github.io/dsr-income-calc/">
+<style>
+:root{
+  --bg:#ffffff; --panel:#ffffff; --soft:#f4f7fb; --line:#e2e8f0;
+  --tx:#0f1b2d; --mu:#5f6f85; --ac:#12263f; --ac2:#1e4a7a; --ac-soft:#e8f0f9;
+  --warn:#8a4b00; --warn-soft:#fff6e6; --bad:#a3312c; --bad-soft:#fdeceb;
+  --ok:#155e3d; --ok-soft:#e8f5ee; --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font:16px/1.62 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  padding:0 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+.top{text-align:center;margin-bottom:22px}
+.badge{display:inline-block;background:var(--ac-soft);color:var(--ac2);font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:999px}
+.badge.pre{background:var(--warn-soft);color:var(--warn)}
+h1{font-size:23px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.02em}
+.sub{margin:0;color:var(--mu);font-size:14px}
+.meta{margin:14px 0 0;font-size:12px;color:var(--mu);line-height:1.7}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;font-weight:800;color:var(--ac)}
+.step i{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid.three{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:560px){.grid,.grid.three{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.lab{font-size:13px;font-weight:700;color:#25384f}
+.hint{font-size:11.5px;color:var(--mu);font-weight:500;line-height:1.55;display:block}
+input.money,select.sel,input.date{
+  width:100%;height:46px;padding:0 12px;border:1.4px solid #d6dee8;border-radius:10px;
+  background:#fff;color:var(--tx);font:inherit;font-size:16px;font-weight:600;
+}
+input.money{text-align:right;font-variant-numeric:tabular-nums}
+select.sel{font-size:15px;padding:0 8px}
+input.date{font-size:15px;font-weight:600}
+input:focus,select:focus{outline:none;border-color:var(--ac2);box-shadow:0 0 0 3px rgba(30,74,122,.12)}
+.read{font-size:11.5px;color:var(--ac2);font-weight:700;min-height:15px;text-align:right}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1.2px solid var(--line);background:#fff;color:#35506e;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{border-color:var(--ac2);background:var(--ac-soft);color:var(--ac2)}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:#25384f;line-height:1.55;padding:2px 0}
+.check input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:#1e4a7a}
+.btn{width:100%;height:54px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;
+  font-size:17px;font-weight:800;cursor:pointer;margin:4px 0 10px;box-shadow:0 8px 18px -12px rgba(18,38,63,.75)}
+.btn:hover{background:#0b1a2c}
+.btn.ghost{background:#fff;color:var(--ac2);border:1.4px solid var(--line);box-shadow:none;height:46px;font-size:14px}
+.btn.ghost:hover{background:var(--soft)}
+.err{background:var(--bad-soft);border:1px solid #f2cdc9;color:#7a2a25;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.err ul{margin:6px 0 0;padding-left:18px}
+#out[hidden]{display:none}
+.verdict{border-radius:var(--r);padding:18px;margin-bottom:14px;border:1px solid #cfe0d7;background:var(--ok-soft)}
+.verdict.cut{border-color:#f0dcb8;background:var(--warn-soft)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--ok)}
+.verdict.cut .pill{color:var(--warn)}
+.amt{font-size:29px;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.amt small{font-size:14px;font-weight:700;color:var(--mu);margin-left:7px}
+.vline{margin:0;font-size:13.5px;color:#3d5169;line-height:1.65}
+.vline b{color:var(--ac)}
+h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
+h2.h:first-child{margin-top:0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:600;color:#3d5169}
+.tbl td{text-align:right;font-weight:700;white-space:nowrap}
+.tbl tr:last-child th,.tbl tr:last-child td{border-bottom:0}
+.tbl tr.sum th,.tbl tr.sum td{font-weight:800;color:var(--ac);border-top:1.4px solid #cfe0d7;border-bottom:0;padding-top:11px}
+.tbl .sm{display:block;font-size:11px;font-weight:500;color:var(--mu);white-space:normal}
+.tbl .ok{color:var(--ok)}
+.tbl .no{color:var(--bad)}
+.tbl .mid{color:var(--warn)}
+.split{display:flex;gap:12px;flex-wrap:wrap}
+.split>div{flex:1 1 200px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.split .h{font-size:12.5px;font-weight:800;color:var(--ac2);margin-bottom:6px}
+.split .l{font-size:12.5px;color:#3d5169;display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.split .l b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:var(--soft);margin-top:10px}
+.plan .big{font-size:14px;font-weight:800;color:var(--ac)}
+.plan p{margin:6px 0 0;font-size:12.5px;color:#3d5169;line-height:1.65}
+.note{font-size:12px;color:var(--mu);line-height:1.65;margin:10px 0 0}
+.warns{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.warns ul{margin:0;padding-left:18px}
+.warns li{font-size:12.5px;color:#3d5169;line-height:1.65;margin-bottom:7px}
+.warns li:last-child{margin-bottom:0}
+.warns li.bad{color:#7a2a25}
+.warns li.warn{color:#6d3d00}
+.warns li.ok{color:#155e3d}
+.foot{margin-top:22px;font-size:11.5px;color:var(--mu);line-height:1.75;border-top:1px dashed var(--line);padding-top:14px}
+.foot b{color:#3d5169}
+.cta{display:block;text-decoration:none;color:inherit;border:1px solid #cfe0d7;background:var(--ac-soft);border-radius:12px;padding:14px 16px;margin-top:14px}
+.cta .t{font-size:13.5px;font-weight:800;color:var(--ac)}
+.cta .d{font-size:12px;color:#3d5169;margin-top:3px}
+.cta+.cta{margin-top:8px}
+details.faq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);margin-top:12px}
+details.faq summary{font-size:13px;font-weight:800;color:var(--ac2);cursor:pointer;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary:before{content:'＋ ';font-weight:800}
+details.faq[open] summary:before{content:'－ '}
+details.faq p{margin:8px 0 0;font-size:12.5px;color:#3d5169;line-height:1.7}
+details.faq p b{color:var(--ac)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"성과급이 많이 나온 해에 주담대 한도가 왜 줄어드나요?","acceptedAnswer":{"@type":"Answer","text":"최근 연도 소득이 직전 연도보다 20%를 넘게 늘면 2개년 평균, 30%를 넘으면 2개년 평균과 3개년 평균 중 작은 값을 인정소득으로 씁니다. 성과급이 큰 해는 인정소득이 평균으로 낮아져 한도가 줄어듭니다. 2027년 1월 25일 시행 예정인 금융감독원 사전예고안 기준입니다."}},
+{"@type":"Question","name":"소득이 정확히 20% 올랐으면 평균으로 섞이나요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 조문이 20%를 초과하여 증가한 경우로 정하고 있어 정확히 20.0%는 최근 연도 1개년 소득으로 봅니다. 1원이라도 넘으면 2개년 평균으로 바뀌어 한도가 줄어듭니다."}},
+{"@type":"Question","name":"스트레스 금리는 얼마나 붙나요?","acceptedAnswer":{"@type":"Answer","text":"2027년 수도권·규제지역 주담대에는 3.0%가 100% 붙고, 지방(규제지역 제외)은 2단계를 유지해 1.5%의 50%인 0.75%가 붙습니다. 심사에 쓰는 금리는 실제 금리와 스트레스 금리를 더한 값입니다."}},
+{"@type":"Question","name":"휴직이나 복직 중이면 소득이 0원으로 처리되나요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 예고안은 휴직·복직 등 예외적인 경우 한국주택금융공사 보금자리론 증빙소득 산정방법을 준용합니다. 휴직 중이면 휴직 전 최근 연도 소득을 보고, 복직 3개월이 안 됐으면 휴직자로 볼 수 있습니다."}},
+{"@type":"Question","name":"1월 24일까지 접수하면 종전 기준인가요?","acceptedAnswer":{"@type":"Answer","text":"예고안 부칙의 경과조치는 2027년 1월 24일까지 전산 접수까지 완료된 경우 종전 기준을 적용합니다. 은행 창구 방문만으로는 부족하고, 매매계약과 계약금 납부 증명 같은 요건을 함께 봅니다."}}
+]}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge pre">사전예고안 · 확정 전</span>
+    <h1>2027 DSR 소득산정<br>주담대 한도 계산기</h1>
+    <p class="sub">성과급이 컸던 해에 한도가 얼마나 깎이는지, 3년 소득만 넣으면 바로 나옵니다. 20%·30% 구간, 스트레스 DSR 3.0%(수도권)·0.75%(지방), DSR 40%, 주택가격별 상한 6억·4억·2억, 1월 24일 접수 경과조치까지 한 화면에 계산합니다.</p>
+    <p class="meta">금융감독원 「은행업감독업무시행세칙 개정 사전예고(안)」 별표18 9.다.(1) (2026.12.11., 의견제출 2026-12-31)<br>금융위원회 2026.8.13. 가계부채 대책 · 2026.12.10. 보도자료(스트레스 DSR)<br>시행 예정일 2027-01-25 · 기준일 2026-12-16</p>
+  </header>
+
+  <form id="f" autocomplete="off" novalidate>
+
+    <section class="card">
+      <h2 class="step"><i>1</i>최근 3년 소득 (세전, 원천징수영수증)</h2>
+      <div class="grid three">
+        <div class="field">
+          <label class="lab" for="y1">최근 연도 (만원)</label>
+          <input class="money" id="y1" inputmode="numeric" value="" placeholder="0">
+          <div class="read" id="y1Read"></div>
+          <span class="hint">2026년 귀속처럼 심사에 쓰는 해.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="y2">직전 연도 (만원)</label>
+          <input class="money" id="y2" inputmode="numeric" value="" placeholder="0">
+          <div class="read" id="y2Read"></div>
+          <span class="hint">증가율을 재는 기준이 됩니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="y3">재직전 연도 (만원)</label>
+          <input class="money" id="y3" inputmode="numeric" value="" placeholder="0">
+          <div class="read" id="y3Read"></div>
+          <span class="hint">3년 평균을 낼 때만 씁니다.</span>
+        </div>
+      </div>
+      <div class="chips" id="demoChips">
+        <button class="chip" type="button" data-d="0">20% 딱 맞춤 (6,000·5,000·5,000)</button>
+        <button class="chip" type="button" data-d="1">20% 살짝 초과 (6,100·5,000·5,000)</button>
+        <button class="chip" type="button" data-d="2">30% 초과 (6,600·5,000·5,000)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><i>2</i>대출 조건</h2>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="region">지역(스트레스 금리)</label>
+          <select class="sel" id="region">
+            <option value="metro">수도권·규제지역 (3.0%)</option>
+            <option value="local">지방·규제지역 제외 (0.75%)</option>
+            <option value="custom">직접 입력</option>
+          </select>
+          <span class="hint">2027년 상반기 지방은 2단계(1.5% × 50%) 유지.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="stress">스트레스 금리 (%p)</label>
+          <input class="money" id="stress" inputmode="decimal" value="3" placeholder="3">
+          <span class="hint">지역을 고르면 자동으로 채워집니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="baseRate">실제 금리 (연 %)</label>
+          <input class="money" id="baseRate" inputmode="decimal" value="4.98" placeholder="4.98">
+          <span class="hint">은행이 제시한 금리. 기본값은 2026년 10월 신규 주담대 평균.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="dsr">DSR 기준</label>
+          <select class="sel" id="dsr">
+            <option value="bank">은행 40%</option>
+            <option value="nonbank">2금융권 50%</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lab" for="years">만기 (년)</label>
+          <input class="money" id="years" inputmode="numeric" value="30" placeholder="30">
+          <span class="hint">원리금균등 분할상환 기준. 30년·40년을 많이 봅니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="housePrice">주택가격 (만원)</label>
+          <input class="money" id="housePrice" inputmode="numeric" value="90000" placeholder="90000">
+          <div class="read" id="housePriceRead"></div>
+          <span class="hint">15억 이하 6억 · 15~25억 4억 · 25억 초과 2억 상한.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="existingAnnual">기존 대출 연간 원리금 (만원)</label>
+          <input class="money" id="existingAnnual" inputmode="numeric" value="" placeholder="0">
+          <div class="read" id="existingRead"></div>
+          <span class="hint">신용대출·자동차할부 등. 없으면 비워 두세요.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="applyDate">접수 예정일 (경과조치)</label>
+          <input class="date" id="applyDate" type="date" value="2027-01-10">
+          <span class="hint">1월 24일까지 전산 접수 완료면 종전 기준.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><i>3</i>휴직·복직 (해당될 때만)</h2>
+      <label class="check" for="leaveException">
+        <input type="checkbox" id="leaveException">
+        <span>휴직 중이거나 복직한 지 3개월이 안 됐어요</span>
+      </label>
+      <div class="field" style="margin-top:10px">
+        <label class="lab" for="leaveIncome">휴직 전 최근 연도 소득 (만원)</label>
+        <input class="money" id="leaveIncome" inputmode="numeric" value="" placeholder="0">
+        <div class="read" id="leaveIncomeRead"></div>
+        <span class="hint">보금자리론 증빙소득 산정방법을 준용해 이 소득을 인정받습니다.</span>
+      </div>
+    </section>
+
+    <details class="faq">
+      <summary>20%를 딱 맞추면 왜 유리한가요</summary>
+      <p>조문이 <b>20%를 초과하여 증가한 경우</b>에만 평균을 쓰도록 정하고 있습니다. 직전 연도 5,000만 원에서 6,000만 원이면 정확히 20%라 <b>1개년 6,000만 원</b>이 그대로 인정됩니다. 6,100만 원이면 22%가 되어 <b>2개년 평균 5,550만 원</b>으로 낮아집니다. 100만 원을 더 벌고 한도를 2,000만 원 넘게 잃는 구간입니다.</p>
+    </details>
+    <details class="faq">
+      <summary>30%를 넘으면 2개년과 3개년 중 왜 작은 쪽인가요</summary>
+      <p>8월 13일 대책은 30% 초과일 때 3년 평균을 쓰도록 했지만, 12월 11일 예고안은 <b>2개년 평균과 3개년 평균 중 작은 값</b>으로 바꿨습니다. 과거에 소득이 높았던 사람은 3년 평균이 더 작아 그 값이, 성과급으로 최근에 뛴 사람은 2년 평균이 더 작아 그 값이 쓰입니다.</p>
+    </details>
+    <details class="faq">
+      <summary>접수일은 어떻게 봐야 하나요</summary>
+      <p>예고안 부칙은 <b>2027년 1월 24일까지 전산 접수까지 완료</b>된 경우 종전 기준을 적용합니다. 서류를 갖추고 창구에 앉는 것만으로는 부족하고, 매매계약과 계약금 납부 증명 등 요건을 함께 확인합니다. 접수일이 1월 25일 이후면 새 기준입니다.</p>
+    </details>
+
+    <button class="btn" id="go" type="button">내 주담대 한도 계산하기</button>
+    <button class="btn ghost" id="demo" type="button">예시로 채워 보기 (6,100·5,000·5,000 수도권 30년)</button>
+  </form>
+
+  <div id="out" hidden></div>
+
+  <a class="cta" href="https://smart-kmom.tistory.com/131" target="_blank" rel="noopener">
+    <div class="t">DSR 소득산정 2027 이야기가 더 궁금하다면 →</div>
+    <div class="d">20%·30% 구간에서 한도가 어떻게 깎이는지, 1월 25일 시행과 1월 24일 접수 경과조치를 스마트케이맘 블로그에서 표로 정리했습니다.</div>
+  </a>
+  <a class="cta" href="https://prettyryongdew-byte.github.io/" target="_blank" rel="noopener">
+    <div class="t">다른 무료 계산기 보기 →</div>
+    <div class="d">연말정산 공제 배분, 연금저축·IRP 절세 한도, 부업 건강보험료, 가족 간 차용증, 전세대출 보증비율까지 설치 없이 바로 씁니다.</div>
+  </a>
+
+  <div class="foot">
+    <b>이 계산기가 반영한 것</b><br>
+    · 소득 인정 방식 — 최근 3년 증빙소득, 직전 연도보다 20% 초과 증가 시 2개년 평균, 30% 초과 시 2개년·3개년 중 작은 값, 감소 시 최근 1개년, 휴직·복직은 보금자리론 방식 준용(금감원 사전예고안 별표18 9.다.(1))<br>
+    · DSR 은행 40% · 2금융 50%, 주택가격별 한도 6억·4억·2억(금융위 2026.8.13. 대책)<br>
+    · 스트레스 DSR 수도권 3.0%(3단계) · 지방 0.75%(2단계 1.5% × 50%, 금융위 2026.12.10.)<br>
+    · 원리금균등 분할상환, 심사금리 = 실제 금리 + 스트레스 금리<br>
+    · 경과조치 2027-01-24 전산 접수, 시행 2027-01-25(예고안 부칙)<br><br>
+    <b>반영하지 않은 것</b><br>
+    · 확정되지 않은 사전예고안의 이후 변경 — 의견제출이 2026-12-31까지라 확정본 문구·비교 기준이 달라질 수 있습니다.<br>
+    · 신용대출 잔액 1억 원 초과 여부에 따른 스트레스 금리 구분, 보증부 전세자금대출 등 상품별 별도 기준.<br>
+    · DSR 산정에서 빠지는 예외 대출, 카드론·마이너스통장의 잔액 기준 환산, 금리 변동형 상품의 스트레스 시나리오.<br>
+    · 지역·차주 요건에 따른 주택가격별 상한 적용 범위, 은행별 가산금리와 우대금리.<br>
+    · 취득세·중개보수 등 대출 외 비용, 총부채원리금상환비율 외의 LTV·DTI 심사.<br><br>
+    금액은 원 단위로 계산한 뒤 만 원 단위로 반올림해 보여 줍니다. 입력한 값은 서버로 전송되지 않고 브라우저에만 남습니다. 참고용 계산이며, 실제 심사는 은행의 확정된 세칙과 내규로 이뤄집니다. 기준일 2026-12-16.
+  </div>
+</div>
+
+<script src="engine.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var f = $('f'), out = $('out');
+
+  function manToWon(v) {
+    var n = Number(String(v == null ? '' : v).replace(/[,\s원만]/g, ''));
+    return isFinite(n) ? Math.round(n * 10000) : 0;
+  }
+  function fmtWon(n) { return FL.fmtManWon(n); }
+  function pct(v, d) { return FL.fmtPct(v, d === undefined ? 1 : d); }
+  // 한도는 만 원 단위로 반올림해 보여 준다(원 단위 표시는 표 아래 설명에서).
+  function fmtLimit(n) { return FL.fmtManWon(Math.round((n || 0) / 10000) * 10000); }
+
+  function bindRead(id, readId) {
+    var el = $(id), rd = $(readId);
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value || '').trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      rd.textContent = fmtWon(manToWon(raw));
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  bindRead('y1', 'y1Read');
+  bindRead('y2', 'y2Read');
+  bindRead('y3', 'y3Read');
+  bindRead('housePrice', 'housePriceRead');
+  bindRead('existingAnnual', 'existingRead');
+  bindRead('leaveIncome', 'leaveIncomeRead');
+
+  function syncStress() {
+    var r = $('region').value;
+    if (r === 'metro') { $('stress').value = '3'; $('stress').readOnly = true; }
+    else if (r === 'local') { $('stress').value = '0.75'; $('stress').readOnly = true; }
+    else { $('stress').readOnly = false; }
+  }
+  $('region').addEventListener('change', function () { syncStress(); render(); });
+
+  function collect() {
+    return {
+      y1: $('y1').value,
+      y2: $('y2').value,
+      y3: $('y3').value,
+      region: $('region').value,
+      stress: $('stress').value,
+      baseRate: $('baseRate').value,
+      dsr: $('dsr').value,
+      years: $('years').value,
+      housePrice: $('housePrice').value,
+      existingAnnual: $('existingAnnual').value,
+      applyDate: $('applyDate').value,
+      leaveException: $('leaveException').checked,
+      leaveIncome: $('leaveIncome').value
+    };
+  }
+
+  function row(label, valueHtml, cls) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + label + '</th><td>' + valueHtml + '</td></tr>';
+  }
+  function line(label, html) {
+    return '<div class="l"><span>' + label + '</span><b>' + html + '</b></div>';
+  }
+
+  function render() {
+    var raw = collect();
+    var errs = FL.validate(raw);
+    var res = FL.analyze(raw);
+    var o = res.input, rule = res.rule;
+    var html = '';
+
+    if (errs.length) {
+      html += '<div class="err"><b>입력을 확인해 주세요.</b><ul>';
+      errs.forEach(function (e) { html += '<li>' + e + '</li>'; });
+      html += '</ul></div>';
+    }
+
+    var worse = res.diffVs1 < 0;
+    var v = '<div class="verdict' + (worse ? ' cut' : '') + '">';
+    v += '<span class="pill">' + (rule.band === 'single' || rule.band === 'leave'
+      ? '최근 소득 그대로 인정' : '평균으로 낮춰 인정') + '</span>';
+    v += '<div class="amt">' + fmtLimit(res.revised.limit) + '<small>새 기준 주담대 한도</small></div>';
+    v += '<p class="vline">인정소득 <b>' + fmtWon(rule.recognized * 10000) + '</b> (' + rule.bandLabel + ')'
+      + (worse
+        ? ' · 지금 기준(최근 1개년 인정) <b>' + fmtLimit(res.legacy1.limit) + '</b>보다 <b>' + fmtLimit(Math.abs(res.diffVs1)) + '</b> 줄어듭니다.'
+        : ' · 지금 기준과 같거나 오히려 유리합니다.')
+      + (res.revised.capped ? ' 주택가격별 상한(' + fmtLimit(res.revised.cap) + ')에 걸렸습니다.' : '')
+      + '</p></div>';
+    html += v;
+
+    // ① 소득 인정
+    html += '<div class="card"><h2 class="h">① 소득 인정 판정</h2><table class="tbl">';
+    html += row('최근 연도 소득', fmtWon(o.y1 * 10000));
+    html += row('직전 연도 소득 <span class="sm">증가율 비교 기준</span>', fmtWon(o.y2 * 10000));
+    if (o.y3 > 0) html += row('재직전 연도 소득', fmtWon(o.y3 * 10000));
+    html += row('증가율', (rule.increaseRate >= 0 ? '+' : '') + pct(rule.increaseRate * 100, 1),
+      rule.increaseRate > 0.20 ? 'no' : '');
+    html += row('적용 구간 <span class="sm">20% 초과면 2개년 · 30% 초과면 2·3개년 중 작은 값</span>', rule.bandLabel,
+      rule.band === 'three' ? 'no' : (rule.band === 'two' ? 'mid' : 'ok'));
+    if (rule.compare) {
+      html += row('2개년 평균', fmtWon(rule.twoYearAvg * 10000));
+      html += row('3개년 평균', fmtWon(rule.threeYearAvg * 10000));
+    }
+    html += '<tr class="sum"><th>인정소득 (연)</th><td>' + fmtWon(rule.recognized * 10000) + '</td></tr>';
+    html += '</table>';
+    html += '<p class="note">' + rule.reason + '</p>';
+    html += '</div>';
+
+    // ② 한도 비교
+    html += '<div class="card"><h2 class="h">② 한도 비교 — 지금 vs 2027년 1월 25일</h2><table class="tbl">';
+    html += row('지금 기준 · 3개년 평균 <span class="sm">현행 세칙의 원칙</span>', fmtLimit(res.legacy3.limit));
+    html += row('지금 기준 · 최근 1개년 <span class="sm">상시소득 입증·재직증명서로 인정받던 방식</span>', fmtLimit(res.legacy1.limit));
+    html += '<tr class="sum"><th>새 기준 · 예고안</th><td>' + fmtLimit(res.revised.limit) + '</td></tr>';
+    html += '</table>';
+    html += '<div class="split" style="margin-top:12px">';
+    html += '<div><div class="h">지금 기준(1개년) 대비</div>'
+      + line('차액', (res.diffVs1 >= 0 ? '+' : '−') + fmtLimit(Math.abs(res.diffVs1)))
+      + line('한도 비율', pct(res.legacy1.limit > 0 ? res.revised.limit / res.legacy1.limit * 100 : 0, 1)) + '</div>';
+    html += '<div><div class="h">지금 기준(3년 평균) 대비</div>'
+      + line('차액', (res.diffVs3 >= 0 ? '+' : '−') + fmtLimit(Math.abs(res.diffVs3)))
+      + line('인정소득', fmtWon(rule.recognized * 10000)) + '</div>';
+    html += '</div>';
+    html += '<p class="note">상시소득 단서(근로소득자는 재직증명서만으로 최근 1년 인정)가 예고안에서 삭제됩니다. 성과급이 컸던 해에 한도가 크게 늘었던 사람이 먼저 영향을 받습니다.</p>';
+    html += '</div>';
+
+    // ③ 경계
+    if (res.cliff) {
+      html += '<div class="card"><h2 class="h">③ 20% 경계 — 1원 차이로 갈리는 구간</h2><table class="tbl">';
+      html += row('경계 소득 <span class="sm">직전 연도 ' + fmtWon(rule.edges.priorAvg * 10000) + ' × 1.2</span>',
+        fmtWon(res.cliff.income * 10000));
+      html += row('이 금액까지 (정확히 20%) → 1개년 인정', fmtLimit(res.cliff.limitAt), 'ok');
+      html += row('1원 초과 → 2개년 평균 ' + fmtWon((res.cliff.incomeOver + o.y2) / 2 * 10000), fmtLimit(res.cliff.limitOver), 'no');
+      html += '<tr class="sum"><th>1원 때문에 줄어드는 한도</th><td>' + fmtLimit(res.cliff.drop) + '</td></tr>';
+      html += '</table>';
+      html += '<p class="note">30% 경계는 ' + fmtWon(rule.edges.twoMax * 10000) + '입니다. 이 금액을 넘으면 2개년 평균과 3개년 평균 중 작은 값으로 바뀝니다. 연봉 협상·성과급 지급 시점을 정할 때 이 두 선을 넘는지 보세요.</p>';
+      html += '</div>';
+    }
+
+    // ④ 계산 과정
+    html += '<div class="card"><h2 class="h">④ 한도는 어떻게 계산되나</h2><table class="tbl">';
+    html += row('인정소득 (연)', fmtWon(rule.recognized * 10000));
+    html += row('DSR 한도 비율 <span class="sm">' + (o.dsr === 0.4 ? '은행 40%' : '2금융권 50%') + '</span>', pct(o.dsr * 100, 0));
+    html += row('연간 원리금 상환 가능액', fmtWon(res.revised.annualCap));
+    if (o.existingAnnual > 0) html += row('기존 대출 연간 원리금', '−' + fmtWon(o.existingAnnual));
+    html += row('월 상환 가능액', fmtWon(res.revised.monthlyAvail));
+    html += row('심사금리 <span class="sm">실제 ' + pct(o.baseRate, 2) + ' + 스트레스 ' + pct(o.stress, 2) + '</span>', pct(o.judgeRate, 2));
+    html += row('만기·상환방식', o.years + '년 원리금균등 (' + res.revised.months + '회)');
+    html += row('DSR로 계산한 한도', fmtLimit(res.revised.dsrLimit));
+    html += row('주택가격별 상한 <span class="sm">' + res.revised.capLabel + '</span>', fmtLimit(res.revised.cap));
+    html += '<tr class="sum"><th>최종 한도</th><td>' + fmtLimit(res.revised.limit) + '</td></tr>';
+    html += row('이 한도로 빌릴 때 월 원리금', fmtWon(Math.round(res.revised.monthlyPayment / 1000) * 1000));
+    html += '</table>';
+    html += '<p class="note">스트레스 DSR은 실제로 내는 금리가 아니라 심사에만 쓰는 금리입니다. 실제 금리가 내려가도 심사에서는 스트레스 금리를 더한 금리로 월 원리금을 계산합니다.</p>';
+    html += '</div>';
+
+    // ⑤ 경과조치
+    if (res.grace) {
+      var g = res.grace;
+      html += '<div class="card"><h2 class="h">⑤ 접수일과 경과조치</h2>';
+      html += '<div class="plan"><div class="big">'
+        + (g.legacyApplies ? '종전 기준으로 심사될 수 있습니다' : '새 기준이 적용됩니다') + '</div>';
+      html += '<p>접수 예정일 ' + g.date + ' — ' + (g.legacyApplies
+        ? '2027년 1월 24일 전산 접수 마감까지 ' + Math.max(0, g.daysToGrace) + '일 남았습니다. 매매계약서와 계약금 납부 증명을 갖춰 전산 접수까지 끝내야 종전 기준(3개년 평균·상시소득 1개년)으로 심사됩니다.'
+        : '1월 24일을 넘겨 접수하면 1월 25일 시행 기준으로 심사됩니다.') + '</p></div>';
+      html += '</div>';
+    } else {
+      html += '<div class="card"><h2 class="h">⑤ 접수일과 경과조치</h2>';
+      html += '<p class="note">접수 예정일을 넣으면 2027년 1월 24일 전산 접수 마감까지 남은 날과 종전 기준 적용 여부를 알려 드립니다.</p></div>';
+    }
+
+    // ⑥ 확인할 점
+    if (res.warnings.length) {
+      html += '<div class="card"><h2 class="h">확인할 점</h2><div class="warns"><ul>';
+      res.warnings.forEach(function (x) {
+        html += '<li class="' + (x.level === 'info' ? '' : x.level) + '">' + x.text + '</li>';
+      });
+      html += '</ul></div></div>';
+    }
+
+    out.innerHTML = html;
+    out.hidden = false;
+  }
+
+  var timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(render, 160); }
+  ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, schedule); });
+
+  var DEMOS = [
+    { y1: '6000', y2: '5000', y3: '5000' },
+    { y1: '6100', y2: '5000', y3: '5000' },
+    { y1: '6600', y2: '5000', y3: '5000' }
+  ];
+  $('demoChips').addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var d = t.getAttribute('data-d');
+    if (d === null) return;
+    var c = DEMOS[Number(d)];
+    $('y1').value = c.y1; $('y2').value = c.y2; $('y3').value = c.y3;
+    Array.prototype.forEach.call($('demoChips').children, function (b) {
+      b.setAttribute('aria-pressed', b === t ? 'true' : 'false');
+    });
+    ['y1', 'y2', 'y3'].forEach(function (id) { $(id).dispatchEvent(new Event('input')); });
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('go').addEventListener('click', function () {
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('demo').addEventListener('click', function () {
+    $('y1').value = '6100'; $('y2').value = '5000'; $('y3').value = '5000';
+    $('region').value = 'metro'; $('stress').value = '3'; $('stress').readOnly = true;
+    $('baseRate').value = '4.98'; $('dsr').value = 'bank'; $('years').value = '30';
+    $('housePrice').value = '90000'; $('existingAnnual').value = '';
+    $('applyDate').value = '2027-01-10';
+    $('leaveException').checked = false; $('leaveIncome').value = '';
+    ['y1', 'y2', 'y3', 'housePrice', 'existingAnnual', 'leaveIncome'].forEach(function (id) {
+      $(id).dispatchEvent(new Event('input'));
+    });
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // 처음 열면 예시로 바로 결과를 보여 준다.
+  (function init() {
+    $('y1').value = '6100'; $('y2').value = '5000'; $('y3').value = '5000';
+    syncStress();
+    ['y1', 'y2', 'y3', 'housePrice'].forEach(function (id) { $(id).dispatchEvent(new Event('input')); });
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
