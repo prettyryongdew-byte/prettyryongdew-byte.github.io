@@ -19,7 +19,7 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.DI = factory();
+  else { var api = factory(); root.DI = api; root.FL = api; }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
