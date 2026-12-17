@@ -519,7 +519,7 @@ details.faq p b{color:var(--ac)}
   function schedule() { clearTimeout(timer); timer = setTimeout(render, 160); }
   ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, schedule); });
 
-  function setChips(groupId, attrs, onPick) {
+  function setChips(groupId, attrs, onPick, dispMap) {
     var box = $(groupId);
     if (!box) return;
     box.addEventListener('click', function (e) {
@@ -528,7 +528,12 @@ details.faq p b{color:var(--ac)}
       var hit = false;
       for (var k in attrs) {
         var v = t.getAttribute('data-' + attrs[k]);
-        if (v !== null) { hit = true; onPick(attrs[k], v); }
+        if (v !== null) {
+          hit = true;
+          onPick(attrs[k], v);
+          var id = dispMap && dispMap[attrs[k]];
+          if (id) $(id).dispatchEvent(new Event('input'));
+        }
       }
       if (!hit) return;
       Array.prototype.forEach.call(box.children, function (b) {
@@ -542,16 +547,16 @@ details.faq p b{color:var(--ac)}
     if (k === 'total') $('total').value = v;
     if (k === 'copay') $('copayPct').value = v;
     if (k === 'tier') $('tier').value = v;
-  });
+  }, { total: 'total', copay: 'copayPct', tier: 'tier' });
   setChips('chipsNon', ['g4', 'g5', 'use'], function (k, v) {
     if (k === 'g4') $('gen4Premium').value = v;
     if (k === 'g5') $('gen5Premium').value = v;
     if (k === 'use') $('annualUse').value = v;
-  });
+  }, { g4: 'gen4Premium', g5: 'gen5Premium', use: 'annualUse' });
   setChips('chipsSwitch', ['cur', 'g5'], function (k, v) {
     if (k === 'cur') $('currentPremium').value = v;
     if (k === 'g5') $('switchGen5Premium').value = v;
-  });
+  }, { cur: 'currentPremium', g5: 'switchGen5Premium' });
 
   $('go').addEventListener('click', function () {
     render();
