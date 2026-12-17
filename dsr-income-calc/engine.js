@@ -142,7 +142,7 @@
     else if (band === 'single') reason = '직전 연도보다 ' + fmtPct(ratio * 100, 1) + ' 늘어 20% 이하라 1개년으로 봅니다.';
     else if (band === 'two') reason = '직전 연도보다 ' + fmtPct(ratio * 100, 1) + ' 늘어 20%를 넘었습니다. 2개년 평균을 씁니다.';
     else reason = '직전 연도보다 ' + fmtPct(ratio * 100, 1) + ' 늘어 30%를 넘었습니다. 2개년 평균('
-      + fmtPct(twoAvg / 100, 2) + '억)과 3개년 평균(' + fmtPct(threeAvg / 100, 2) + '억) 중 작은 값을 씁니다.';
+      + fmtManWon(twoAvg * 10000) + ')과 3개년 평균(' + fmtManWon(threeAvg * 10000) + ') 중 작은 값을 씁니다.';
 
     // 20%·30% 경계값(직전 연도 소득 기준)
     var edges = null;
