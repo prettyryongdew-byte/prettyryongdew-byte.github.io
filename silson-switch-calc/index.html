@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>실손보험 4·5세대 전환 계산기｜도수치료 손익분기 11만 3,143원·계약전환 50% 할인 3년</title>
+<meta name="description" content="4세대 실손을 5세대로 바꾸면 유리한지 숫자로 확인합니다. 급여 통원 자기부담(건보 30~60%·1만/2만 원), 비급여 도수치료·비급여 주사 손익분기(연 11만 3,143원), 구실손 계약전환 50% 할인 3년 절감액과 4년 차 복귀 보험료, 4세대 5년 재가입 주기까지 한 화면에 (2026-12-18 기준).">
+<meta name="theme-color" content="#12263f">
+<link rel="canonical" href="https://prettyryongdew-byte.github.io/silson-switch-calc/">
+<style>
+:root{
+  --bg:#fbfaf6; --panel:#ffffff; --soft:#f5f3ed; --line:#e6e2d8;
+  --tx:#12263f; --mu:#6b7787; --ac:#12263f; --ac2:#1e4a7a; --ac-soft:#e9eef5;
+  --warn:#8a4b00; --warn-soft:#fdf5e6; --bad:#a3312c; --bad-soft:#fdecea;
+  --ok:#155e3d; --ok-soft:#eaf4ee; --gold:#a8853f; --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font:16px/1.62 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  padding:0 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+.top{text-align:center;margin-bottom:22px}
+.badge{display:inline-block;background:var(--ac-soft);color:var(--ac2);font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:999px}
+h1{font-size:23px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.02em}
+.sub{margin:0;color:var(--mu);font-size:14px}
+.meta{margin:14px 0 0;font-size:12px;color:var(--mu);line-height:1.7}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:15px;font-weight:800;color:var(--ac)}
+.step i{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.steplead{margin:0 0 14px 30px;font-size:12px;color:var(--mu);line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.lab{font-size:13px;font-weight:700;color:#25384f}
+.hint{font-size:11.5px;color:var(--mu);font-weight:500;line-height:1.55;display:block}
+input.money,select.sel,input.month{
+  width:100%;height:46px;padding:0 12px;border:1.4px solid #d9d4c8;border-radius:10px;
+  background:#fff;color:var(--tx);font:inherit;font-size:16px;font-weight:600;
+}
+input.money{text-align:right;font-variant-numeric:tabular-nums}
+select.sel{font-size:15px;padding:0 8px}
+input.month{font-size:15px}
+input:focus,select:focus{outline:none;border-color:var(--ac2);box-shadow:0 0 0 3px rgba(30,74,122,.12)}
+input[readonly]{background:#f7f6f2;color:var(--mu)}
+.read{font-size:11.5px;color:var(--ac2);font-weight:700;min-height:15px;text-align:right}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.2px solid var(--line);background:#fff;color:#35506e;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{border-color:var(--ac2);background:var(--ac-soft);color:var(--ac2)}
+.btn{width:100%;height:54px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;
+  font-size:17px;font-weight:800;cursor:pointer;margin:4px 0 10px;box-shadow:0 8px 18px -12px rgba(18,38,63,.75)}
+.btn:hover{background:#0b1a2c}
+.btn.ghost{background:#fff;color:var(--ac2);border:1.4px solid var(--line);box-shadow:none;height:46px;font-size:14px}
+.btn.ghost:hover{background:var(--soft)}
+.err{background:var(--bad-soft);border:1px solid #f2cdc9;color:#7a2a25;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.err ul{margin:6px 0 0;padding-left:18px}
+#out[hidden]{display:none}
+.verdict{border-radius:var(--r);padding:18px;margin-bottom:14px;border:1px solid #d7e3da;background:var(--ok-soft)}
+.verdict.lose{border-color:#f0dcb8;background:var(--warn-soft)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--ok)}
+.verdict.lose .pill{color:var(--warn)}
+.amt{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.amt small{font-size:13px;font-weight:700;color:var(--mu);margin-left:7px}
+.vline{margin:0;font-size:13.5px;color:#3d5169;line-height:1.68}
+.vline b{color:var(--ac)}
+h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
+h2.h:first-child{margin-top:0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:600;color:#3d5169}
+.tbl td{text-align:right;font-weight:700;white-space:nowrap}
+.tbl tr:last-child th,.tbl tr:last-child td{border-bottom:0}
+.tbl tr.sum th,.tbl tr.sum td{font-weight:800;color:var(--ac);border-top:1.4px solid #cfd9d2;border-bottom:0;padding-top:11px}
+.tbl .sm{display:block;font-size:11px;font-weight:500;color:var(--mu);white-space:normal}
+.tbl .ok{color:var(--ok)}
+.tbl .no{color:var(--bad)}
+.tbl .mid{color:var(--warn)}
+.split{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.split>div{flex:1 1 210px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.split .h{font-size:12.5px;font-weight:800;color:var(--ac2);margin-bottom:6px}
+.split .l{font-size:12.5px;color:#3d5169;display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.split .l b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:var(--soft);margin-top:10px}
+.plan .big{font-size:14px;font-weight:800;color:var(--ac)}
+.plan p{margin:6px 0 0;font-size:12.5px;color:#3d5169;line-height:1.65}
+.note{font-size:12px;color:var(--mu);line-height:1.65;margin:10px 0 0}
+.warns{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.warns ul{margin:0;padding-left:18px}
+.warns li{font-size:12.5px;color:#3d5169;line-height:1.65;margin-bottom:7px}
+.warns li:last-child{margin-bottom:0}
+.warns li.bad{color:#7a2a25}
+.warns li.warn{color:#6d3d00}
+.warns li.ok{color:#155e3d}
+.foot{margin-top:22px;font-size:11.5px;color:var(--mu);line-height:1.75;border-top:1px dashed var(--line);padding-top:14px}
+.foot b{color:#3d5169}
+.cta{display:block;text-decoration:none;color:inherit;border:1px solid #d7e3da;background:var(--ac-soft);border-radius:12px;padding:14px 16px;margin-top:14px}
+.cta .t{font-size:13.5px;font-weight:800;color:var(--ac)}
+.cta .d{font-size:12px;color:#3d5169;margin-top:3px}
+.cta+.cta{margin-top:8px}
+details.faq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);margin-top:12px}
+details.faq summary{font-size:13px;font-weight:800;color:var(--ac2);cursor:pointer;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary:before{content:'＋ ';font-weight:800}
+details.faq[open] summary:before{content:'－ '}
+details.faq p{margin:8px 0 0;font-size:12.5px;color:#3d5169;line-height:1.7}
+details.faq p b{color:var(--ac)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"4세대 실손을 5세대로 바꾸면 무조건 싼가요?","acceptedAnswer":{"@type":"Answer","text":"보험료는 4세대 대비 약 30% 내려가지만 급여 통원 자기부담이 건강보험 본인부담률까지 올라가고, 비급여는 도수치료·체외충격파·비급여 주사제가 면책됩니다. 병원비를 거의 쓰지 않으면 유리하고, 도수치료에 연 11만 3,143원 넘게 쓰면 4세대 유지가 유리해집니다(4세대 월 2.2만 원 → 5세대 1.54만 원 기준)."}},
+{"@type":"Question","name":"급여 통원 자기부담은 4세대와 5세대가 어떻게 다른가요?","acceptedAnswer":{"@type":"Answer","text":"4세대는 건강보험 본인부담금의 20%(최소 1만·2만 원)를 냅니다. 5세대는 본인부담금의 Max[건강보험 본인부담률, 20%]로 자기부담률이 올라갑니다. 건보 본인부담률 40%에서 진료비 50만 원이면 4세대는 4만 원, 5세대는 8만 원을 내고, 받는 보험금은 16만 원에서 12만 원으로 줄어듭니다."}},
+{"@type":"Question","name":"구실손 계약전환 50% 할인은 언제까지인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 11월 23일부터 2027년 5월 22일까지 전환을 신청한 계약이 대상이고, 3년 동안 보험료 50%를 할인합니다. 3년이 지나면 전환 후 보험료의 2배인 정상 보험료로 돌아갑니다. 청약철회는 6개월까지 가능하고 3개월 안에는 조건 없이 철회할 수 있습니다."}},
+{"@type":"Question","name":"재가입 통지에 답하지 않으면 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"5세대로 바뀌는 것이 아니라 직전 조건으로 연장됩니다. 보험사는 2회 이상 안내해야 하고, 끝내 확인되지 않으면 연장은 최대 1년이며 그 뒤에는 해지됩니다(표준약관 제23조). 4세대 재가입 주기는 5년이고 2021년 7월~2026년 5월 판매분이 2026년 7월부터 차례로 도래합니다."}}
+]}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge">2026-12-18 기준 · 5세대 출시 2026-05-06</span>
+    <h1>실손보험 4·5세대 전환<br>손익분기 계산기</h1>
+    <p class="sub">병원비·보험료 몇 개만 넣으면 5세대로 바꾸는 게 유리한지 바로 나옵니다. 급여 통원 자기부담, 도수치료 손익분기, 구실손 계약전환 50% 할인 3년, 4세대 5년 재가입 주기까지 한 화면에.</p>
+    <p class="meta">금융위원회 2026-05-06 보도자료(5세대 특약1·2) · 2026-11-19 보도자료(계약전환 할인 ’26.11.23.~’27.5.22.)<br>금융감독원 2026-06-04 「2025년 실손의료보험 사업실적(잠정)」 · 보험업감독업무시행세칙 별표15 표준약관 §23<br>기준일 2026-12-18</p>
+  </header>
+
+  <form id="f" autocomplete="off" novalidate>
+
+    <section class="card">
+      <h2 class="step"><i>1</i>급여 통원 — 병원비 한 번</h2>
+      <p class="steplead">건강보험이 붙는 진료입니다. 4세대와 5세대의 자기부담금이 여기서 갈립니다.</p>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="total">진료비 총액 (원)</label>
+          <input class="money" id="total" inputmode="numeric" value="500000" placeholder="500000">
+          <div class="read" id="totalRead"></div>
+          <span class="hint">영수증의 급여 진료비 합계.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="copayPct">건강보험 본인부담률</label>
+          <select class="sel" id="copayPct">
+            <option value="30">30% (의원·약국)</option>
+            <option value="40" selected>40% (병원·종합병원)</option>
+            <option value="50">50% (상급종합·일부 항목)</option>
+            <option value="60">60% (상급종합 MRI 등)</option>
+          </select>
+          <span class="hint">진료비 중 내가 낸 비율. 공단이 나머지를 냅니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="tier">의료기관</label>
+          <select class="sel" id="tier">
+            <option value="clinic" selected>의원 (최소공제 1만 원)</option>
+            <option value="hospital">병원·종합·상급종합 (2만 원)</option>
+          </select>
+          <span class="hint">실손 최소공제금이 다릅니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="visits">연간 통원 횟수</label>
+          <input class="money" id="visits" inputmode="numeric" value="1" placeholder="1">
+          <span class="hint">같은 조건으로 몇 번 가는지. 연간 차이를 냅니다.</span>
+        </div>
+      </div>
+      <div class="chips" id="chipsPay">
+        <button class="chip" type="button" data-total="500000" data-copay="40" data-tier="clinic">50만 원 · 건보 40% · 의원</button>
+        <button class="chip" type="button" data-total="100000" data-copay="30" data-tier="clinic">10만 원 · 30% · 의원</button>
+        <button class="chip" type="button" data-total="1000000" data-copay="60" data-tier="hospital">100만 원 · 60% · 상급종합</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><i>2</i>비급여 — 도수치료·비급여 주사</h2>
+      <p class="steplead">5세대에서 갈리는 부분입니다. 보험료 절감액과 비급여 보험금 감소액을 맞대어 손익분기를 냅니다.</p>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="gen4Premium">4세대 월 보험료 (원)</label>
+          <input class="money" id="gen4Premium" inputmode="numeric" value="22000" placeholder="22000">
+          <div class="read" id="gen4Read"></div>
+          <span class="hint">지금 내는 실손 보험료. 40대 남 평균 2.2만 원.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="gen5Premium">5세대 예상 월 보험료 (원)</label>
+          <input class="money" id="gen5Premium" inputmode="numeric" value="" placeholder="비우면 자동">
+          <div class="read" id="gen5Read"></div>
+          <span class="hint">비우면 4세대의 70%(약 30% 인하)로 계산합니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="gen5Mode">5세대 비급여 조건</label>
+          <select class="sel" id="gen5Mode">
+            <option value="exempt" selected>도수·비급여 주사 면책 (특약2)</option>
+            <option value="half">비중증 50% 자기부담 (특약2)</option>
+            <option value="custom">직접 입력</option>
+          </select>
+          <span class="hint">특약2는 연 한도 1,000만 원, 면책 항목은 보장하지 않습니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="gen5CoverPct">5세대 비급여 보상률 (%)</label>
+          <input class="money" id="gen5CoverPct" inputmode="decimal" value="0" readonly>
+          <span class="hint">조건을 고르면 자동으로 채워집니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="annualUse">연간 비급여 사용액 (원)</label>
+          <input class="money" id="annualUse" inputmode="numeric" value="0" placeholder="0">
+          <div class="read" id="useRead"></div>
+          <span class="hint">도수치료·체외충격파·비급여 주사에 1년에 쓰는 금액.</span>
+        </div>
+      </div>
+      <div class="chips" id="chipsNon">
+        <button class="chip" type="button" data-g4="22000" data-g5="">4세대 2.2만 · 5세대 자동(30% 인하)</button>
+        <button class="chip" type="button" data-g4="22000" data-g5="11000">기본+특약1만 (약 50% 인하)</button>
+        <button class="chip" type="button" data-use="200000">도수치료 연 20만 원</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><i>3</i>구실손(1·2세대) 계약전환 50% 할인</h2>
+      <p class="steplead">2013년 3월 이전에 가입해 재가입 조항이 없는 계약이 대상입니다. 해당되지 않으면 비워 두세요.</p>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="currentPremium">현재 월 보험료 (원)</label>
+          <input class="money" id="currentPremium" inputmode="numeric" value="176982" placeholder="0">
+          <div class="read" id="curRead"></div>
+          <span class="hint">1세대 60대 여성 평균 17만 6,982원, 2세대 12만 6,773원.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="switchGen5Premium">전환 후 5세대 정상 월 보험료 (원)</label>
+          <input class="money" id="switchGen5Premium" inputmode="numeric" value="43241" placeholder="43241">
+          <div class="read" id="swRead"></div>
+          <span class="hint">할인이 끝난 뒤 내게 되는 금액. 금융위 예시 4만 3,241원.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="discountPct">할인율 (%)</label>
+          <input class="money" id="discountPct" inputmode="decimal" value="50" placeholder="50">
+          <span class="hint">2026-11-23~2027-05-22 신청분은 3년 50%.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="months">할인 기간 (개월)</label>
+          <input class="money" id="months" inputmode="numeric" value="36" placeholder="36">
+          <span class="hint">기본 36개월.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="years">누적 비교 기간 (년)</label>
+          <input class="money" id="years" inputmode="numeric" value="10" placeholder="10">
+          <span class="hint">할인 3년 뒤 정상 보험료까지 넣어 누적으로 비교합니다.</span>
+        </div>
+      </div>
+      <div class="chips" id="chipsSwitch">
+        <button class="chip" type="button" data-cur="176982" data-g5="43241">1세대 60대 여성 176,982원</button>
+        <button class="chip" type="button" data-cur="126773" data-g5="43241">2세대 126,773원</button>
+        <button class="chip" type="button" data-cur="30000" data-g5="43241">유지가 유리한 예 (3만 원)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><i>4</i>4세대 가입 연월 — 재가입 주기</h2>
+      <p class="steplead">4세대는 5년마다 재가입 주기가 돌아옵니다. 통지에 답하지 않으면 5세대가 아니라 연장 → 해지로 갑니다.</p>
+      <div class="field">
+        <label class="lab" for="joinMonth">4세대 가입 연월</label>
+        <input class="month" id="joinMonth" type="month" value="2021-07">
+        <span class="hint">2021년 7월~2026년 5월 판매분이 2026년 7월부터 도래합니다.</span>
+      </div>
+    </section>
+
+    <details class="faq">
+      <summary>도수치료 11만 3,143원이 왜 손익분기인가요</summary>
+      <p>4세대 월 2만 2,000원이 5세대에서 1만 5,400원이 되면 <b>연 79,200원</b>을 아낍니다. 5세대는 도수치료를 면책하니 그해 보험금은 0원이고, 4세대는 쓰는 금액의 70%를 받습니다. 아낀 79,200원을 보험금으로 되찾는 선이 <b>79,200 ÷ 0.7 = 113,143원</b>입니다. 이보다 적게 쓰면 전환이 이득, 많으면 그해는 4세대가 낫습니다.</p>
+    </details>
+    <details class="faq">
+      <summary>급여 통원은 왜 5세대가 덜 받나요</summary>
+      <p>4세대는 건강보험 본인부담금의 <b>20%</b>만 내면 됩니다. 5세대는 <b>Max[건강보험 본인부담률, 20%]</b>를 냅니다. 건보 40% 진료비 50만 원이면 본인부담금 20만 원에서 4세대는 4만 원, 5세대는 8만 원을 내고, 보험금은 16만 원에서 12만 원으로 줄어듭니다. 진료비가 작아 최소공제금(의원 1만 원·병원 2만 원)이 먼저 걸리면 차이가 없습니다.</p>
+    </details>
+    <details class="faq">
+      <summary>할인은 3년 뒤에 어떻게 되나요</summary>
+      <p>3년이 끝나면 전환 후 보험료의 <b>2배</b>인 정상 보험료로 돌아갑니다. 4만 3,241원이면 21,620원 → 43,241원이 됩니다. 지금 내는 보험료가 17만 원대라면 할인이 끝나도 계속 싸지만, 지금 보험료가 낮은 편이면 4년 차부터 손해로 돌아설 수 있습니다. 이 계산기는 그 분기점(몇 개월 뒤에 유지가 유리해지는지)까지 냅니다.</p>
+    </details>
+    <details class="faq">
+      <summary>할인이 깨지는 조건이 있나요</summary>
+      <p>전환 신청일 전 6개월 안에, 또는 할인기간 중에 <b>실손 외 담보까지 해지하거나 감액</b>하면 할인이 끝납니다(2026-11-19 발표 이전 해지는 예외). 청약철회는 6개월까지 가능하고 3개월 안에는 조건 없이 철회할 수 있으며, 숙려기간은 2영업일입니다.</p>
+    </details>
+
+    <button class="btn" id="go" type="button">내 조건으로 계산하기</button>
+    <button class="btn ghost" id="demo" type="button">예시로 채워 보기 (50만 원 40% · 도수 연 20만 · 1세대 17.7만)</button>
+  </form>
+
+  <div id="out" hidden></div>
+
+  <a class="cta" href="https://smart-kmom.tistory.com/135" target="_blank" rel="noopener">
+    <div class="t">실손보험 재가입 2027 이야기가 더 궁금하다면 →</div>
+    <div class="d">4세대 5년 주기 도래, 통지에 답하지 않으면 1년 뒤 해지, 반값 전환이 2027년 5월 22일에 닫히는 이유를 스마트케이맘 블로그에 표로 정리했습니다.</div>
+  </a>
+  <a class="cta" href="https://prettyryongdew-byte.github.io/" target="_blank" rel="noopener">
+    <div class="t">다른 무료 계산기 보기 →</div>
+    <div class="d">2027 DSR 소득산정, 맞벌이 연말정산 공제 배분, 연금저축·IRP 절세 한도, 부업 건강보험료, 가족 간 차용증까지 설치 없이 바로 씁니다.</div>
+  </a>
+
+  <div class="foot">
+    <b>이 계산기가 반영한 것</b><br>
+    · 급여 통원 — 4세대 자기부담 20%, 5세대 Max[건강보험 본인부담률, 20%], 최소공제금 의원 1만 원·병원 2만 원(금융위 2026-05-06 보도자료)<br>
+    · 5세대 보험료 4세대 대비 약 30% 인하, 기본계약+특약1만 가입 시 약 50% 인하(같은 보도자료)<br>
+    · 비급여 — 4세대 보상 70%, 5세대 특약2 연 한도 1,000만 원·자기부담 50%·도수치료·체외충격파·비급여 주사제·미등재 신의료기술 면책<br>
+    · 구실손 계약전환 — 대상기간 ’26.11.23.~’27.5.22., 3년 50% 할인, 청약철회 6개월(3개월 내 조건 없이), 숙려 2영업일, 실손 외 담보 해지·감액 시 할인 종료(금융위 2026-11-19 보도자료)<br>
+    · 4세대 재가입 주기 5년·판매시기 2021.7~2026.5, 40대 남 월보험료 2.2만 원(금감원 2026-06-04 사업실적)<br>
+    · 무응답 시 직전 조건 연장·연장 최대 1년·90일 내 취소(표준약관 §23, 2026-05-06 개정)<br><br>
+    <b>반영하지 않은 것</b><br>
+    · 개인별 특약 구성(선택형 4세대의 비급여 특약 가입 여부·한도), 나이·성별·심사에 따른 실제 보험료<br>
+    · 4세대 도수치료 특약의 연 한도·횟수 제한, 5세대 특약2 중증/비중증 구분의 실제 적용 항목<br>
+    · 자기부담금 누적 후 추가 보장, 비급여 3대 항목(도수·주사·MRI)의 연간 한도 소진<br>
+    · 청구 절차·서류, 보험사별 할인 적용 방식, 2027-05-22 이후 연장 여부(미확정)<br>
+    · 5세대 재가입 주기 — 표준약관에 주기 숫자가 없어 단정하지 않았습니다.<br><br>
+    금액은 원 단위로 계산하고 일부는 만 원 단위로 반올림해 보여 줍니다. 입력한 값은 서버로 전송되지 않고 브라우저에만 남습니다. 참고용 계산이며 실제 보험금·보험료는 약관과 보험사 심사로 정해집니다. 기준일 2026-12-18.
+  </div>
+</div>
+
+<script src="engine.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var f = $('f'), out = $('out');
+
+  function readWon(id, readId) {
+    var el = $(id), rd = $(readId);
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      var n = Number(raw.replace(/[,\s원]/g, ''));
+      if (!isFinite(n)) { rd.textContent = ''; return; }
+      rd.textContent = SS.won(n);
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readWon('total', 'totalRead');
+  readWon('gen4Premium', 'gen4Read');
+  readWon('gen5Premium', 'gen5Read');
+  readWon('annualUse', 'useRead');
+  readWon('currentPremium', 'curRead');
+  readWon('switchGen5Premium', 'swRead');
+
+  function syncMode() {
+    var m = $('gen5Mode').value;
+    if (m === 'exempt') { $('gen5CoverPct').value = '0'; $('gen5CoverPct').readOnly = true; }
+    else if (m === 'half') { $('gen5CoverPct').value = '50'; $('gen5CoverPct').readOnly = true; }
+    else { $('gen5CoverPct').readOnly = false; }
+  }
+  $('gen5Mode').addEventListener('change', function () { syncMode(); render(); });
+
+  function collect() {
+    return {
+      total: $('total').value,
+      copayPct: $('copayPct').value,
+      tier: $('tier').value,
+      visits: $('visits').value,
+      gen4Premium: $('gen4Premium').value,
+      gen5Premium: $('gen5Premium').value,
+      gen5Mode: $('gen5Mode').value,
+      gen5CoverPct: $('gen5CoverPct').value,
+      annualUse: $('annualUse').value,
+      currentPremium: $('currentPremium').value,
+      switchGen5Premium: $('switchGen5Premium').value,
+      discountPct: $('discountPct').value,
+      months: $('months').value,
+      years: $('years').value,
+      joinMonth: $('joinMonth').value
+    };
+  }
+
+  function row(label, valueHtml, cls) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + label + '</th><td>' + valueHtml + '</td></tr>';
+  }
+  function line(label, html) {
+    return '<div class="l"><span>' + label + '</span><b>' + html + '</b></div>';
+  }
+  function mw(n) { return SS.fmtManWon(n); }
+
+  function render() {
+    var raw = collect();
+    var errs = SS.validate(raw);
+    var res = SS.analyze(raw);
+    var o = res.outpatient, nc = res.noncover, sw = res.switch, rn = res.renewal;
+    var html = '';
+
+    if (errs.length) {
+      html += '<div class="err"><b>입력을 확인해 주세요.</b><ul>';
+      errs.forEach(function (e) { html += '<li>' + e + '</li>'; });
+      html += '</ul></div>';
+    }
+
+    // ---------- ① 요약
+    var losing = res.totalNet < 0;
+    html += '<div class="verdict' + (losing ? ' lose' : '') + '">';
+    html += '<span class="pill">' + (res.totalNet === 0 ? '차이 없음' : (losing ? '4세대 유지가 유리' : '5세대 전환이 유리')) + '</span>';
+    if (nc.breakEven !== null) {
+      html += '<div class="amt">' + SS.won(nc.breakEven) + '<small>비급여 손익분기 (연간 사용액)</small></div>';
+      html += '<p class="vline">도수치료·비급여 주사에 1년에 이 금액보다 <b>적게</b> 쓰면 5세대, <b>많이</b> 쓰면 4세대가 유리합니다.'
+        + ' 보험료는 월 ' + mw(nc.savingMonth) + '(연 ' + mw(nc.savingYear) + ') 아끼고, 5세대 비급여 보상률은 '
+        + SS.fmtPct(nc.gen5CoverPct, 0) + '입니다.</p>';
+    } else {
+      html += '<div class="amt">' + mw(nc.savingYear) + '<small>5세대 전환 시 연 보험료 차이</small></div>';
+      html += '<p class="vline">5세대 예상 보험료가 4세대보다 비싸 비급여 손익분기가 없습니다. 전환하면 보험료도 더 내고 비급여도 줄어듭니다.</p>';
+    }
+    html += '<p class="vline">병원비와 도수치료를 합친 <b>1년 총유불리</b>: '
+      + '<b>' + res.totalNetLabel + '</b>' + (o.visits > 1 ? ' (통원 연 ' + o.visits + '회 기준)' : '') + '</p>';
+    html += '</div>';
+
+    // ---------- ② 급여 통원
+    html += '<div class="card"><h2 class="h">② 급여 통원 — 같은 진료비, 다른 자기부담</h2><table class="tbl">';
+    html += row('진료비 총액', mw(o.total));
+    html += row('건강보험 본인부담률', SS.fmtPct(o.copayPct, 0));
+    html += row('공단 부담 <span class="sm">건강보험이 낸 돈</span>', mw(o.covered));
+    html += row('내 부담 <span class="sm">실손 청구 대상 금액</span>', mw(o.insured));
+    html += row('4세대 자기부담 <span class="sm">본인부담금의 20%' + (o.gen4.floorHit ? ' → 최소공제금 적용' : '') + '</span>', mw(o.gen4.copay));
+    html += row('4세대 보험금', mw(o.gen4.claim), 'ok');
+    html += row('5세대 자기부담 <span class="sm">Max[건보 본인부담률, 20%] = ' + SS.fmtPct(o.gen5.rate * 100, 0) + (o.gen5.floorHit ? ' → 최소공제금 적용' : '') + '</span>', mw(o.gen5.copay), o.diffClaim < 0 ? 'no' : '');
+    html += row('5세대 보험금', mw(o.gen5.claim), o.diffClaim < 0 ? 'no' : 'ok');
+    html += row('한 번에 덜 받는 금액', (o.diffClaim < 0 ? '−' + mw(-o.diffClaim) : mw(0)), o.diffClaim < 0 ? 'no' : '');
+    html += '<tr class="sum"><th>연 ' + o.visits + '회면</th><td>' + (o.diffClaimYear < 0 ? '−' + mw(-o.diffClaimYear) : mw(0)) + '</td></tr>';
+    html += '</table>';
+    html += '<p class="note">' + (o.diffClaim < 0
+      ? '5세대는 자기부담률이 건보 본인부담률까지 올라가 그만큼 보험금이 줄어듭니다. 진료비가 작아 최소공제금(' + mw(o.floor) + ')이 먼저 걸리면 4·5세대 차이가 없습니다.'
+      : '이 조건에서는 4세대와 5세대 보험금이 같습니다. 진료비가 작아 최소공제금이 먼저 걸리거나, 건보 본인부담률이 20% 이하인 경우입니다.') + '</p>';
+    html += '</div>';
+
+    // ---------- ③ 비급여
+    html += '<div class="card"><h2 class="h">③ 비급여 — 도수치료·비급여 주사 손익분기</h2><table class="tbl">';
+    html += row('4세대 월 보험료', mw(nc.gen4Premium));
+    html += row('5세대 월 보험료 <span class="sm">' + (String(raw.gen5Premium).trim() === '' ? '4세대의 70%로 자동 계산' : '직접 입력') + '</span>', mw(nc.gen5Premium));
+    html += row('월 절감', mw(nc.savingMonth));
+    html += row('연 절감 <span class="sm">월 차액 × 12</span>', mw(nc.savingYear), nc.savingYear > 0 ? 'ok' : 'no');
+    html += row('4세대 비급여 보상률', SS.fmtPct(nc.gen4Cover * 100, 0));
+    html += row('5세대 비급여 보상률 <span class="sm">' + (nc.gen5Mode === 'exempt' ? '도수·비급여 주사 면책' : (nc.gen5Mode === 'half' ? '비중증 50% 자기부담' : '직접 입력')) + '</span>', SS.fmtPct(nc.gen5Cover * 100, 0), nc.gen5Mode === 'exempt' ? 'no' : '');
+    html += row('내 연간 비급여 사용액', mw(nc.annualUse));
+    html += row('4세대가 받는 보험금', mw(nc.gen4Claim));
+    html += row('5세대가 받는 보험금', mw(nc.gen5Claim), nc.gen5Claim < nc.gen4Claim ? 'no' : '');
+    html += row('보험금 감소', (nc.lostClaim > 0 ? '−' + mw(nc.lostClaim) : mw(0)), nc.lostClaim > 0 ? 'no' : '');
+    html += '<tr class="sum"><th>1년 순유불리 <span class="sm">절감 − 보험금 감소</span></th><td>' + (nc.net >= 0 ? '+' : '−') + mw(Math.abs(nc.net)) + '</td></tr>';
+    html += '</table>';
+    html += '<div class="plan"><div class="big">' + (nc.breakEven !== null
+      ? '연 비급여 ' + SS.won(nc.breakEven) + '이 손익분기입니다'
+      : '비급여 손익분기가 없습니다') + '</div>';
+    html += '<p>' + (nc.breakEven !== null
+      ? '보험료 절감 ' + mw(nc.savingYear) + ' ÷ 자기부담률 차이 ' + SS.fmtPct((nc.gen4Cover - nc.gen5Cover) * 100, 0)
+        + ' = ' + SS.won(nc.breakEven) + ' (월 ' + mw(Math.round(nc.breakEven / 12)) + ' 상당).'
+        + ' 지금 쓰는 금액 ' + mw(nc.annualUse) + '이면 5세대 전환이 연 ' + mw(Math.abs(nc.net)) + (nc.net >= 0 ? ' 유리' : ' 손해') + '입니다.'
+      : '5세대 예상 보험료가 4세대보다 비싸 아끼는 돈이 없습니다. 이 경우 비급여 사용액과 무관하게 전환이 불리합니다.') + '</p></div>';
+    html += '<p class="note">특약2는 연 한도 ' + mw(nc.spec2Limit) + '이고, 도수치료·체외충격파·비급여 주사제·미등재 신의료기술은 면책입니다. 4세대도 비급여 특약 한도가 따로 있으니 약관을 함께 보세요.</p>';
+    html += '</div>';
+
+    // ---------- ④ 계약전환
+    html += '<div class="card"><h2 class="h">④ 구실손 계약전환 50% 할인 — 3년 vs 4년 차</h2>';
+    if (sw.currentPremium > 0) {
+      html += '<table class="tbl">';
+      html += row('현재 월 보험료', mw(sw.currentPremium));
+      html += row('전환 후 할인 보험료 <span class="sm">정상 보험료의 ' + SS.fmtPct(100 - sw.discountPct, 0) + ' (원 단위 버림)</span>', mw(sw.discountedPremium), 'ok');
+      html += row('할인분 <span class="sm">월</span>', mw(sw.discountOff));
+      html += row(sw.months + '개월 납입 (할인)', mw(sw.payDiscounted3));
+      html += row(sw.months + '개월 납입 (유지)', mw(sw.payKeep3));
+      html += '<tr class="sum"><th>' + sw.months + '개월 절감</th><td>' + mw(sw.save3) + '</td></tr>';
+      html += row('할인 없이 ' + sw.months + '개월 <span class="sm">정상 보험료 기준</span>', mw(sw.payNormal3));
+      html += row('할인이 만들어 준 몫', mw(sw.saveCut3));
+      html += row('4년 차 연 납입 (할인 종료)', mw(sw.y4Switch), sw.afterMonthDiff > 0 ? 'no' : 'ok');
+      html += row('4년 차 유지 시 연 납입', mw(sw.keepPayYear));
+      html += row(sw.years + '년 누적 (전환)', mw(sw.paySwitchTotal));
+      html += row(sw.years + '년 누적 (유지)', mw(sw.payKeepTotal));
+      html += '<tr class="sum"><th>' + sw.years + '년 누적 차이</th><td>' + (sw.saveTotal >= 0 ? '+' : '−') + mw(Math.abs(sw.saveTotal)) + '</td></tr>';
+      html += '</table>';
+      html += '<div class="split">';
+      html += '<div><div class="h">4년 차부터</div>'
+        + line('정상 보험료', mw(sw.gen5Premium))
+        + line('유지 대비 월', (sw.afterMonthDiff > 0 ? '+' : '−') + mw(Math.abs(sw.afterMonthDiff)))
+        + line('유지 대비 연', (sw.afterYearDiff > 0 ? '+' : '−') + mw(Math.abs(sw.afterYearDiff))) + '</div>';
+      html += '<div><div class="h">손익이 뒤집히는 때</div>'
+        + line('3년 절감', mw(sw.save3))
+        + line('분기점', sw.breakEvenMonth === null ? '없음(계속 유리)' : sw.breakEvenMonth + '개월 (약 ' + sw.breakEvenYear + '년)')
+        + line('1년 차 납입', mw(sw.y1Switch)) + '</div>';
+      html += '</div>';
+      html += '<p class="note">' + (sw.afterMonthDiff > 0
+        ? '할인이 끝나면 4년 차부터 유지보다 월 ' + mw(sw.afterMonthDiff) + ' 더 냅니다. 3년 절감분은 ' + sw.breakEvenMonth + '개월 만에 사라지고, 그 뒤로는 유지가 유리합니다.'
+        : '할인이 끝나도 정상 보험료(' + mw(sw.gen5Premium) + ')가 지금(' + mw(sw.currentPremium) + ')보다 낮아 계속 유리합니다. 다만 이는 보험료만 본 숫자이고, 5세대는 급여·비급여 보장이 줄어듭니다.') + '</p>';
+    } else {
+      html += '<p class="note">현재 월 보험료를 넣으면 3년 절감액, 4년 차 복귀 보험료, 손익이 뒤집히는 시점을 계산합니다.</p>';
+    }
+    html += '</div>';
+
+    // ---------- ⑤ 재가입 주기
+    html += '<div class="card"><h2 class="h">⑤ 4세대 재가입 주기 · 신청 마감</h2>';
+    if (rn.dueMonth) {
+      html += '<div class="plan"><div class="big">재가입 주기 ' + rn.dueMonth + ' 도래'
+        + (rn.duePassed ? ' (이미 지남 · ' + Math.abs(rn.daysToDue) + '일 전)' : ' (' + rn.daysToDue + '일 뒤)') + '</div>';
+      html += '<p>통지는 2회 이상 오고, 답하지 않으면 5세대로 바뀌는 게 아니라 <b>직접 조건으로 연장</b>됩니다. 연장은 최대 '
+        + rn.extendMonths + '개월이고 그 뒤에는 해지됩니다(표준약관 §23⑤⑦). 응답하지 않은 채 시간이 지나면 보장이 끊깁니다.</p></div>';
+    } else {
+      html += '<p class="note">가입 연월을 넣으면 5년 주기가 언제 도래하는지 계산합니다.</p>';
+    }
+    html += '<table class="tbl" style="margin-top:12px">';
+    html += row('계약전환 할인 신청 마감', rn.switchEnd + (rn.daysToSwitchEnd > 0 ? ' (' + rn.daysToSwitchEnd + '일 남음)' : ' (지남)'), rn.daysToSwitchEnd > 0 ? 'mid' : 'no');
+    html += row('대상기간', '2026-11-23 ~ 2027-05-22');
+    html += row('4세대 판매기간', '2021.7 ~ 2026.5');
+    html += row('표준약관 취소 기한', '90일 내 취소·전액 환급');
+    html += '</table>';
+    html += '</div>';
+
+    // ---------- ⑥ 확인할 점
+    if (res.warnings.length) {
+      html += '<div class="card"><h2 class="h">확인할 점</h2><div class="warns"><ul>';
+      res.warnings.forEach(function (x) {
+        html += '<li class="' + (x.level === 'info' ? '' : x.level) + '">' + x.text + '</li>';
+      });
+      html += '</ul></div></div>';
+    }
+
+    out.innerHTML = html;
+    out.hidden = false;
+  }
+
+  var timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(render, 160); }
+  ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, schedule); });
+
+  function setChips(groupId, attrs, onPick) {
+    var box = $(groupId);
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var hit = false;
+      for (var k in attrs) {
+        var v = t.getAttribute('data-' + attrs[k]);
+        if (v !== null) { hit = true; onPick(attrs[k], v); }
+      }
+      if (!hit) return;
+      Array.prototype.forEach.call(box.children, function (b) {
+        b.setAttribute('aria-pressed', b === t ? 'true' : 'false');
+      });
+      render();
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  setChips('chipsPay', ['total', 'copay', 'tier'], function (k, v) {
+    if (k === 'total') $('total').value = v;
+    if (k === 'copay') $('copayPct').value = v;
+    if (k === 'tier') $('tier').value = v;
+  });
+  setChips('chipsNon', ['g4', 'g5', 'use'], function (k, v) {
+    if (k === 'g4') $('gen4Premium').value = v;
+    if (k === 'g5') $('gen5Premium').value = v;
+    if (k === 'use') $('annualUse').value = v;
+  });
+  setChips('chipsSwitch', ['cur', 'g5'], function (k, v) {
+    if (k === 'cur') $('currentPremium').value = v;
+    if (k === 'g5') $('switchGen5Premium').value = v;
+  });
+
+  $('go').addEventListener('click', function () {
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('demo').addEventListener('click', function () {
+    $('total').value = '500000'; $('copayPct').value = '40'; $('tier').value = 'clinic'; $('visits').value = '6';
+    $('gen4Premium').value = '22000'; $('gen5Premium').value = ''; $('gen5Mode').value = 'exempt';
+    $('annualUse').value = '200000';
+    $('currentPremium').value = '176982'; $('switchGen5Premium').value = '43241';
+    $('discountPct').value = '50'; $('months').value = '36'; $('years').value = '10';
+    $('joinMonth').value = '2021-07';
+    syncMode();
+    ['total', 'gen4Premium', 'gen5Premium', 'annualUse', 'currentPremium', 'switchGen5Premium'].forEach(function (id) {
+      $(id).dispatchEvent(new Event('input'));
+    });
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  (function init() {
+    syncMode();
+    ['total', 'gen4Premium', 'annualUse', 'currentPremium', 'switchGen5Premium'].forEach(function (id) {
+      $(id).dispatchEvent(new Event('input'));
+    });
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
