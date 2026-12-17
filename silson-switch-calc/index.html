@@ -490,8 +490,7 @@ details.faq p b{color:var(--ac)}
     if (rn.dueMonth) {
       html += '<div class="plan"><div class="big">재가입 주기 ' + rn.dueMonth + ' 도래'
         + (rn.duePassed ? ' (이미 지남 · ' + Math.abs(rn.daysToDue) + '일 전)' : ' (' + rn.daysToDue + '일 뒤)') + '</div>';
-      html += '<p>통지는 2회 이상 오고, 답하지 않으면 5세대로 바뀌는 게 아니라 <b>직접 조건으로 연장</b>됩니다. 연장은 최대 '
-        + rn.extendMonths + '개월이고 그 뒤에는 해지됩니다(표준약관 §23⑤⑦). 응답하지 않은 채 시간이 지나면 보장이 끊깁니다.</p></div>';
+      html += '<p>통지는 2회 이상 오고, 답하지 않으면 5세대로 바뀌는 게 아니라 <b>직전 조건으로 연장</b>됩니다. 연장은 최대 1년(12개월)이고 그 뒤에는 해지됩니다(표준약관 §23⑤⑦). 응답하지 않은 채 시간이 지나면 보장이 끊깁니다.</p></div>';
     } else {
       html += '<p class="note">가입 연월을 넣으면 5년 주기가 언제 도래하는지 계산합니다.</p>';
     }
