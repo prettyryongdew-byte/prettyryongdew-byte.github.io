@@ -377,8 +377,9 @@ details.faq p b{color:var(--ac)}
     html += '<p>' + (lm.type === 'childcare'
       ? '2019년 이전 60% 경감은 정상 보험료의 40%를 남기는 방식이었습니다. 지금은 하한 기준 보험료까지 내려 주니, 보수월액이 높을수록 차이가 ' + PLH.fmtRatio(my.ratio) + '까지 벌어집니다.'
       : '60% 경감은 2018년까지의 육아휴직 제도입니다. 지금 육아휴직이면 휴직 종류를 육아휴직으로 바꿔 보세요.') + '</p></div>';
-    html += '<p class="note">무급휴직이면 정상 보험료의 50%가 남습니다. 월급 300만 원·12개월 무급휴직이면 건강보험료 ' + PLH.won(PLH.yearView({ pay: lm.pay, months: a.input.months, type: 'unpaid' }, '2026').healthTotal)
-      + ' — 월 보험료 215,700원의 정확히 3배입니다.</p>';
+    var unv = PLH.yearView({ pay: lm.pay, months: a.input.months, type: 'unpaid' }, '2026');
+    html += '<p class="note">무급휴직이면 정상 보험료의 50%가 남습니다. 이 조건을 무급휴직으로 계산하면 건강보험료 ' + PLH.won(unv.healthTotal)
+      + ' — 월 보험료 ' + PLH.won(lm.normal.premium) + '의 ' + PLH.fmtRatio(unv.healthTotal / lm.normal.premium) + '입니다.</p>';
     html += '</div>';
 
     // ---------- ④ 복직 후 정산
