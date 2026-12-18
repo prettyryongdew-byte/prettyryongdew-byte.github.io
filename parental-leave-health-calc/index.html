@@ -295,6 +295,7 @@ details.faq p b{color:var(--ac)}
     return '<div class="l"><span>' + label + '</span><b>' + html + '</b></div>';
   }
   function mw(n) { return PLH.fmtManWon(n); }
+  function pct2(r) { return (Math.round(r * 10000) / 100).toFixed(2) + '%'; }
 
   function render() {
     var raw = collect();
@@ -316,7 +317,7 @@ details.faq p b{color:var(--ac)}
     html += '<div class="amt">' + PLH.won(a.headline.amount) + '<small>' + a.headline.label + '</small></div>';
     if (a.headline.deferOn) {
       html += '<p class="vline">건강보험료 <b>' + PLH.won(sel.healthTotal) + '</b> + 장기요양보험료 <b>' + PLH.won(sel.longTotal) + '</b> ('
-        + sel.year + '년 요율 ' + PLH.fmtPct(sel.ratio * 100, 2) + ') = <b>' + PLH.won(sel.total) + '</b>'
+        + sel.year + '년 요율 ' + pct2(sel.ratio) + ') = <b>' + PLH.won(sel.total) + '</b>'
         + (sel.year === '2026' ? ' · 2027년 요율이면 ' + PLH.won(y27.total) : ' · 2026년 요율이면 ' + PLH.won(y26.total)) + '</p>';
     } else {
       html += '<p class="vline">휴직 중 매달 건강보험료 <b>' + PLH.won(sel.healthMonthly) + '</b> + 장기요양보험료 <b>' + PLH.won(sel.longMonthly)
@@ -341,7 +342,7 @@ details.faq p b{color:var(--ac)}
     html += row('경감 후 월 본인 부담', mw(lm.afterHalf), 'ok');
     html += row('월 경감액 <span class="sm">본인 몫 ' + mw(lm.reliefHalf) + ' · 경감률 ' + PLH.fmtPct(lm.reliefPct * 100, 1) + '</span>', mw(lm.relief));
     html += row('휴직 ' + a.input.months + '개월 건강보험료 <span class="sm">본인 부담 ' + PLH.won(lm.afterHalf) + ' × ' + a.input.months + '</span>', mw(sel.healthTotal));
-    html += row('장기요양보험료 ' + a.input.months + '개월 <span class="sm">' + sel.year + '년 ' + PLH.fmtPct(sel.ratio * 100, 2) + ' · 월 ' + PLH.won(sel.longMonthly) + '</span>', mw(sel.longTotal));
+    html += row('장기요양보험료 ' + a.input.months + '개월 <span class="sm">' + sel.year + '년 ' + pct2(sel.ratio) + ' · 월 ' + PLH.won(sel.longMonthly) + '</span>', mw(sel.longTotal));
     html += '<tr class="sum"><th>합계 <span class="sm">' + sel.year + '년 요율</span></th><td>' + PLH.won(sel.total) + '</td></tr>';
     html += '</table>';
     html += '<div class="split">';
