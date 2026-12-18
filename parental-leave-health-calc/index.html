@@ -395,8 +395,8 @@ details.faq p b{color:var(--ac)}
         ? '분할납부 가능 — 최대 ' + dfr.maxInst + '회 (1회 ' + PLH.won(dfr.perInst) + ')'
         : '분할납부 대상 아님 — 3배 요건 미달') + '</div>';
       html += '<p>' + (dfr.eligible
-        ? '유예분이 월 보험료의 ' + PLH.fmtRatio(dfr.multiple) + '배로 3배 이상입니다. 회사가 유예 해지 신청 때 분할납부를 함께 신청하면 12회 범위에서 나눌 수 있지만, 1회 금액이 월 보험료 이상이어야 해서 실제 회차는 ' + dfr.maxInst + '회입니다.'
-        : '유예분 ' + PLH.won(dfr.backPay) + '이 월 보험료 ' + PLH.won(dfr.refMonthly) + '의 ' + PLH.fmtRatio(dfr.multiple) + '배라 3배에 못 미칩니다. 복직 후 보수가 지급되는 첫 달 급여에서 한 번에 공제됩니다.')
+        ? '유예분이 월 보험료의 ' + PLH.fmtRatio(dfr.multiple) + '로 3배 이상입니다. 회사가 유예 해지 신청 때 분할납부를 함께 신청하면 12회 범위에서 나눌 수 있지만, 1회 금액이 월 보험료 이상이어야 해서 실제 회차는 ' + dfr.maxInst + '회입니다.'
+        : '유예분 ' + PLH.won(dfr.backPay) + '이 월 보험료 ' + PLH.won(dfr.refMonthly) + '의 ' + PLH.fmtRatio(dfr.multiple) + '라 3배에 못 미칩니다. 복직 후 보수가 지급되는 첫 달 급여에서 한 번에 공제됩니다.')
         + '</p></div>';
       html += '<p class="note">3배 요건을 넘는 보수월액은 <b>' + PLH.won(dfr.thresholdPay) + ' 이하</b>입니다(휴직 ' + a.input.months + '개월 기준). 1회 금액이 월 보험료 이상이어야 해 12회를 다 채우지 못하는 경우가 많습니다.</p>';
       html += '<p class="note">분할 한도는 2026년 9월 28일 시행규칙 개정으로 10회에서 12회로 늘었습니다(보건복지부령 제1202호). 납입고지 유예는 회사가 휴직 사유가 발생한 날부터 14일 이내에 신청합니다.</p>';
