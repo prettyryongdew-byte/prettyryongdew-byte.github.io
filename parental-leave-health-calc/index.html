@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>육아휴직 건강보험료 계산기｜복직 첫 급여 13만 6,848원·분할납부 3배 요건·60% 경감은 옛말</title>
+<meta name="description" content="휴직 전 월급과 기간만 넣으면 육아휴직 중 건강보험료(하한 20,160원·본인 10,080원), 복직 첫 급여에서 빠지는 유예분, 분할납부 3배 요건, 국민연금 납부예외·추납까지 계산합니다. 월급 300만 원·12개월이면 136,848원(2027년 요율 137,772원), 60% 경감으로 오해하면 517,680원.">
+<meta name="theme-color" content="#12263f">
+<link rel="canonical" href="https://prettyryongdew-byte.github.io/parental-leave-health-calc/">
+<style>
+:root{
+  --bg:#fbfaf6; --panel:#ffffff; --soft:#f5f3ed; --line:#e6e2d8;
+  --tx:#12263f; --mu:#6b7787; --ac:#12263f; --ac2:#1e4a7a; --ac-soft:#e9eef5;
+  --warn:#8a4b00; --warn-soft:#fdf5e6; --bad:#a3312c; --bad-soft:#fdecea;
+  --ok:#155e3d; --ok-soft:#eaf4ee; --gold:#a8853f; --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font:16px/1.62 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  padding:0 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+.top{text-align:center;margin-bottom:22px}
+.badge{display:inline-block;background:var(--ac-soft);color:var(--ac2);font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:999px}
+h1{font-size:23px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.02em}
+.sub{margin:0;color:var(--mu);font-size:14px}
+.meta{margin:14px 0 0;font-size:12px;color:var(--mu);line-height:1.7}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:15px;font-weight:800;color:var(--ac)}
+.step i{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.steplead{margin:0 0 14px 30px;font-size:12px;color:var(--mu);line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.lab{font-size:13px;font-weight:700;color:#25384f}
+.hint{font-size:11.5px;color:var(--mu);font-weight:500;line-height:1.55;display:block}
+input.money,select.sel{
+  width:100%;height:46px;padding:0 12px;border:1.4px solid #d9d4c8;border-radius:10px;
+  background:#fff;color:var(--tx);font:inherit;font-size:16px;font-weight:600;
+}
+input.money{text-align:right;font-variant-numeric:tabular-nums}
+select.sel{font-size:15px;padding:0 8px}
+input:focus,select:focus{outline:none;border-color:var(--ac2);box-shadow:0 0 0 3px rgba(30,74,122,.12)}
+input[readonly]{background:#f7f6f2;color:var(--mu)}
+.read{font-size:11.5px;color:var(--ac2);font-weight:700;min-height:15px;text-align:right}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.2px solid var(--line);background:#fff;color:#35506e;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{border-color:var(--ac2);background:var(--ac-soft);color:var(--ac2)}
+.btn{width:100%;height:54px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;
+  font-size:17px;font-weight:800;cursor:pointer;margin:4px 0 10px;box-shadow:0 8px 18px -12px rgba(18,38,63,.75)}
+.btn:hover{background:#0b1a2c}
+.btn.ghost{background:#fff;color:var(--ac2);border:1.4px solid var(--line);box-shadow:none;height:46px;font-size:14px}
+.btn.ghost:hover{background:var(--soft)}
+.err{background:var(--bad-soft);border:1px solid #f2cdc9;color:#7a2a25;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.err ul{margin:6px 0 0;padding-left:18px}
+#out[hidden]{display:none}
+.verdict{border-radius:var(--r);padding:18px;margin-bottom:14px;border:1px solid #d7e3da;background:var(--ok-soft)}
+.verdict.alt{border-color:#e6dfc8;background:var(--warn-soft)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--ok)}
+.verdict.alt .pill{color:var(--warn)}
+.amt{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.amt small{font-size:13px;font-weight:700;color:var(--mu);margin-left:7px}
+.vline{margin:0;font-size:13.5px;color:#3d5169;line-height:1.68}
+.vline b{color:var(--ac)}
+.vline + .vline{margin-top:4px}
+h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
+h2.h:first-child{margin-top:0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:600;color:#3d5169}
+.tbl td{text-align:right;font-weight:700;white-space:nowrap}
+.tbl tr:last-child th,.tbl tr:last-child td{border-bottom:0}
+.tbl tr.sum th,.tbl tr.sum td{font-weight:800;color:var(--ac);border-top:1.4px solid #cfd9d2;border-bottom:0;padding-top:11px}
+.tbl .sm{display:block;font-size:11px;font-weight:500;color:var(--mu);white-space:normal}
+.tbl .ok{color:var(--ok)}
+.tbl .no{color:var(--bad)}
+.tbl .mid{color:var(--warn)}
+.tbl.compact th,.tbl.compact td{padding:7px 2px;font-size:13px}
+.split{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.split>div{flex:1 1 210px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.split .h{font-size:12.5px;font-weight:800;color:var(--ac2);margin-bottom:6px}
+.split .l{font-size:12.5px;color:#3d5169;display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.split .l b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:var(--soft);margin-top:10px}
+.plan .big{font-size:14px;font-weight:800;color:var(--ac)}
+.plan p{margin:6px 0 0;font-size:12.5px;color:#3d5169;line-height:1.65}
+.note{font-size:12px;color:var(--mu);line-height:1.65;margin:10px 0 0}
+.warns{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.warns ul{margin:0;padding-left:18px}
+.warns li{font-size:12.5px;color:#3d5169;line-height:1.65;margin-bottom:7px}
+.warns li:last-child{margin-bottom:0}
+.warns li.bad{color:#7a2a25}
+.warns li.warn{color:#6d3d00}
+.warns li.ok{color:#155e3d}
+.foot{margin-top:22px;font-size:11.5px;color:var(--mu);line-height:1.75;border-top:1px dashed var(--line);padding-top:14px}
+.foot b{color:#3d5169}
+.cta{display:block;text-decoration:none;color:inherit;border:1px solid #d7e3da;background:var(--ac-soft);border-radius:12px;padding:14px 16px;margin-top:14px}
+.cta .t{font-size:13.5px;font-weight:800;color:var(--ac)}
+.cta .d{font-size:12px;color:#3d5169;margin-top:3px}
+.cta+.cta{margin-top:8px}
+details.faq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);margin-top:12px}
+details.faq summary{font-size:13px;font-weight:800;color:var(--ac2);cursor:pointer;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary:before{content:'＋ ';font-weight:800}
+details.faq[open] summary:before{content:'－ '}
+details.faq p{margin:8px 0 0;font-size:12.5px;color:#3d5169;line-height:1.7}
+details.faq p b{color:var(--ac)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"육아휴직 중 건강보험료는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"2019년 1월 1일부터 육아휴직자는 휴직 전월 보수월액 기준 보험료와 보수월액보험료 하한(월 20,160원, 본인 10,080원)을 적용한 보험료의 차액만큼을 경감받습니다. 월급 300만 원이면 정상 보험료 215,700원이 하한 20,160원(본인 10,080원)이 되어, 12개월 동안 건강보험료 120,960원과 장기요양보험료 15,888원(2026년 13.14%)을 냅니다."}},
+{"@type":"Question","name":"60% 경감으로 계산하면 왜 다른가요?","acceptedAnswer":{"@type":"Answer","text":"60% 경감은 2018년까지의 제도입니다. 지금도 60%로 계산하면 월급 300만 원 기준 12개월 517,680원이 나오지만 실제는 120,960원으로 4.3배 차이가 납니다. 지금은 하한까지만 남기고 차액을 전액 경감합니다."}},
+{"@type":"Question","name":"복직 첫 급여에서 건강보험료가 한 번에 빠지는 이유는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"회사가 납입고지 유예를 신청하면 휴직 중 보험료 고지가 미뤄지고, 복직 후 보수가 지급되는 첫 달 급여에서 유예분을 공제합니다. 월급 300만 원·12개월 육아휴직이면 유예분은 241,920원(본인 120,960원 + 장기요양 15,888원)이고, 월 보험료 215,700원의 1.12배라 분할납부 요건(3배 이상)에는 못 미칩니다."}},
+{"@type":"Question","name":"유예분을 나눠 낼 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"유예분이 월 보험료의 3배 이상이면 회사가 유예 해지 신청 때 분할납부를 함께 신청할 수 있습니다. 한도는 2026년 9월 28일 개정으로 10회에서 12회로 늘었지만, 1회 금액이 월 보험료 이상이어야 해서 실제 회차는 그보다 적습니다. 월급 300만 원·12개월이면 3배 요건을 넘는 보수월액은 약 112만 원(1,121,557원) 이하입니다."}}
+]}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge">2026-12-19 기준 · 2026년 확정 요율 · 2027년 건보료율 7.19% 동결</span>
+    <h1>육아휴직 건강보험료<br>복직 정산 · 분할납부 계산기</h1>
+    <p class="sub">휴직 전 월급과 기간만 넣으면 휴직 중 건강보험료, 복직 첫 급여에서 빠지는 유예분, 분할납부 대상인지까지 바로 나옵니다. 60% 경감은 2018년에 끝난 제도입니다.</p>
+    <p class="meta">국민건강보험법 시행규칙 §50 (보건복지부령 제1202호, 2026.9.28.) · 보험료 경감고시 §8 (제2025-221호)<br>월별 보험료액 상한·하한 고시 (제2025-222호, 하한 20,160원·상한 9,183,480원) · 2026.10.30. 장기요양위원회 · 2026.9.8. 건정심<br>기준일 2026-12-19</p>
+  </header>
+
+  <form id="f" autocomplete="off" novalidate>
+
+    <section class="card">
+      <h2 class="step"><i>1</i>휴직 전 월급과 휴직 기간</h2>
+      <p class="steplead">휴직 전월 보수월액(비과세 제외)을 기준으로 경감 후 보험료를 계산합니다.</p>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="pay">휴직 전 월 보수월액 (원)</label>
+          <input class="money" id="pay" inputmode="numeric" value="3000000" placeholder="3000000">
+          <div class="read" id="payRead"></div>
+          <span class="hint">비과세(식대 등)를 뺀 휴직 전월 월급.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="months">휴직 기간 (개월)</label>
+          <input class="money" id="months" inputmode="numeric" value="12" placeholder="12">
+          <div class="read" id="monthsRead"></div>
+          <span class="hint">1개월 이상이어야 경감·납입고지 유예 대상입니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="type">휴직 종류</label>
+          <select class="sel" id="type">
+            <option value="childcare" selected>육아휴직 (차액 전액 경감)</option>
+            <option value="unpaid">무급휴직 (50% 경감)</option>
+            <option value="partial">유보수 휴직 (차액 50% 경감)</option>
+          </select>
+          <span class="hint">육아휴직만 하한까지 내려갑니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="paidDuring">휴직 중 월 보수 (원)</label>
+          <input class="money" id="paidDuring" inputmode="numeric" value="0" placeholder="0">
+          <div class="read" id="paidRead"></div>
+          <span class="hint">유보수 휴직일 때만 씁니다. 나머지는 비워 두세요.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="defer">납입고지 유예</label>
+          <select class="sel" id="defer">
+            <option value="yes" selected>유예 신청 (복직 첫 급여에서 정산)</option>
+            <option value="no">유예 안 함 (휴직 중 매달 납부)</option>
+          </select>
+          <span class="hint">유예는 회사가 사유 발생일부터 14일 이내 신청합니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="year">장기요양보험료율 연도</label>
+          <select class="sel" id="year">
+            <option value="2026" selected>2026년 (건보료의 13.14%)</option>
+            <option value="2027">2027년 (건보료의 13.90%)</option>
+          </select>
+          <span class="hint">2027년은 위원회 의결값(시행령 공포 전).</span>
+        </div>
+      </div>
+      <div class="chips" id="chipsPreset">
+        <button class="chip" type="button" data-pay="3000000" data-months="12" data-type="childcare" data-defer="yes" data-year="2026">월급 300만 · 12개월</button>
+        <button class="chip" type="button" data-pay="5000000" data-months="12" data-type="childcare">월급 500만 · 12개월</button>
+        <button class="chip" type="button" data-pay="2500000" data-months="6" data-type="childcare">월급 250만 · 6개월</button>
+        <button class="chip" type="button" data-pay="3000000" data-months="12" data-type="unpaid">무급휴직 12개월</button>
+        <button class="chip" type="button" data-pay="1000000" data-months="12" data-type="childcare">3배 경계 100만 원</button>
+        <button class="chip" type="button" data-year="2027">2027년 요율로 보기</button>
+      </div>
+    </section>
+
+    <details class="faq">
+      <summary>왜 복직 첫 급여에서 13만 6,848원이 빠지나요</summary>
+      <p>육아휴직 중에는 휴직 전월 보험료와 <b>하한 20,160원</b>(본인 10,080원)의 차액을 전액 경감합니다. 월급 300만 원이면 월 10,080원 × 12개월 = <b>120,960원</b>, 여기에 장기요양보험료 1,324원 × 12개월 = <b>15,888원</b>을 더해 <b>136,848원</b>입니다. 납입고지 유예를 신청했으면 이 돈을 휴직 중에 내지 않고 복직 후 첫 급여에서 한 번에 냅니다.</p>
+    </details>
+    <details class="faq">
+      <summary>60% 경감이 왜 틀린 숫자인가요</summary>
+      <p>60% 경감은 2018년까지의 제도입니다. 2019년 1월 1일부터 육아휴직자는 <b>휴직 전월 보험료 − 하한 기준 보험료</b>의 차액 전액을 경감받습니다. 60%로 계산하면 215,700원의 40%인 86,280원(본인 43,140원)이 남아 12개월 <b>517,680원</b>이 되지만, 실제는 <b>120,960원</b>으로 4.3배 차이가 납니다.</p>
+    </details>
+    <details class="faq">
+      <summary>분할납부 3배 요건은 어떻게 보나요</summary>
+      <p>유예분이 <b>월 보험료의 3배 이상</b>이어야 하고, 1회 납부금액은 <b>월 보험료 이상</b>이어야 합니다(시행규칙 §50⑥⑦). 월급 300만 원·12개월 육아휴직이면 유예분 241,920원이 월 보험료 215,700원의 <b>1.12배</b>라 분할납부 대상이 아닙니다. 3배가 되는 보수월액은 약 <b>112만 원(1,121,557원)</b> 이하입니다. 한도는 2026년 9월 28일 개정으로 10회에서 <b>12회</b>로 늘었습니다.</p>
+    </details>
+    <details class="faq">
+      <summary>국민연금은 유예가 아니라 납부예외입니다</summary>
+      <p>국민연금은 납입고지 유예가 아니라 <b>납부예외</b>입니다(국민연금법 §91). 신청하면 휴직 중 한 푼도 내지 않지만 그 기간은 <b>가입기간에 산입되지 않습니다</b>. 10년(120개월) 미만 범위에서 <b>추납</b>(§92)으로 채울 수 있고, 추납 금액은 신청일 기준소득월액 × 보험료율 × 개월입니다. 300만 원·12개월이면 2026년 9.5%로 342만 원, 2027년 10%로 360만 원입니다.</p>
+    </details>
+
+    <button class="btn" id="go" type="button">내 조건으로 계산하기</button>
+    <button class="btn ghost" id="demo" type="button">예시로 채워 보기 (월급 300만 · 12개월 육아휴직)</button>
+  </form>
+
+  <div id="out" hidden></div>
+
+  <a class="cta" href="https://smart-kmom.tistory.com/127" target="_blank" rel="noopener">
+    <div class="t">육아휴직 건강보험료 2027 이야기가 더 궁금하다면 →</div>
+    <div class="d">'60%만 깎인다'는 2019년에 끝난 규정, 복직 첫 급여에서 13만 7,000원이 빠지는 계산, 분할납부 3배 요건을 스마트케이맘 블로그에 표로 정리했습니다.</div>
+  </a>
+  <a class="cta" href="https://prettyryongdew-byte.github.io/" target="_blank" rel="noopener">
+    <div class="t">다른 무료 계산기 보기 →</div>
+    <div class="d">실손 4·5세대 전환, 2027 DSR 소득산정, 맞벌이 연말정산 공제 배분, 연금저축·IRP 절세 한도, 부업 건강보험료, 가족 간 차용증까지 설치 없이 바로 씁니다.</div>
+  </a>
+
+  <div class="foot">
+    <b>이 계산기가 반영한 것</b><br>
+    · 육아휴직 경감 — 2019.1.1.부터 휴직 전월 정산 전 보수월액 기준 보험료와 하한 기준 보험료의 차액 전액(보험료 경감고시 §8 단서, 보건복지부고시 제2025-221호)<br>
+    · 무급휴직 50% 경감 · 유보수 휴직 차액의 50% 경감(같은 고시 §8 본문), 소득월액보험료는 경감 없음(§10)<br>
+    · 하한 20,160원(본인 10,080원) · 상한 9,183,480원(본인 4,591,740원) — 월별 보험료액 상한·하한 고시(제2025-222호, 2026.1.1. 시행)<br>
+    · 건강보험료율 7.19% (2027년 동결 확정, 2026.9.8. 건정심) · 장기요양보험료 = 건강보험료 × 13.14%(2026년) / 13.90%(2027년, 2026.10.30. 장기요양위원회 의결)<br>
+    · 납입고지 유예 — 사유 발생일부터 14일 이내 신청, 복직 후 보수가 지급되는 첫 달 급여에서 공제, 유예분이 월 보험료의 3배 이상이면 분할납부 신청, 12회 범위·1회 금액은 월 보험료 이상(국민건강보험법 시행규칙 §50, 보건복지부령 제1202호, 2026.9.28. 시행)<br>
+    · 국민연금 — 납부예외(§91, 가입기간 불산입), 추납 10년 미만(§92), 보험료율 2026년 9.5%·2027년 10%<br><br>
+    <b>반영하지 않은 것</b><br>
+    · 4월에 추가징수되는 보수월액보험료(시행령 §39①), 보수 외 소득월액보험료, 상여·수당의 보수월액 포함 여부<br>
+    · 유예 기간이 해를 걸친 경우의 월별 연도 요율 분할(시행규칙 §50⑤) — 한 연도의 요율로만 계산합니다<br>
+    · 단수처리 위치(10원 미만 절사)에 따른 실제 고지액과의 ±10원 차이, 사업장별 신고·공단 산정 방식<br>
+    · 2027년 보수월액보험료 하한 고시(연말 개정 예정) — 2026년 하한 20,160원을 그대로 적용했습니다<br>
+    · 2027년 장기요양보험료율 13.90%는 2026.10.30. 위원회 의결값으로 시행령 공포 전 상태입니다<br><br>
+    금액은 원 단위로 계산하고 일부는 만 원 단위로 반올림해 보여 줍니다. 입력한 값은 서버로 전송되지 않고 브라우저에만 남습니다. 참고용 계산이며 실제 고지액은 공단 산정과 사업장 신고에 따라 달라집니다. 기준일 2026-12-19.
+  </div>
+</div>
+
+<script src="engine.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var f = $('f'), out = $('out');
+
+  function readWon(id, readId) {
+    var el = $(id), rd = $(readId);
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      var n = Number(raw.replace(/[,\s원]/g, ''));
+      if (!isFinite(n)) { rd.textContent = ''; return; }
+      rd.textContent = PLH.won(n);
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readWon('pay', 'payRead');
+  readWon('paidDuring', 'paidRead');
+
+  function readMonths() {
+    var el = $('months'), rd = $('monthsRead');
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      var n = Number(raw.replace(/[,\s개월]/g, ''));
+      if (!isFinite(n)) { rd.textContent = ''; return; }
+      rd.textContent = n + '개월';
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readMonths();
+
+  function collect() {
+    return {
+      pay: $('pay').value,
+      months: $('months').value,
+      type: $('type').value,
+      paidDuring: $('paidDuring').value,
+      defer: $('defer').value,
+      year: $('year').value
+    };
+  }
+
+  function row(label, valueHtml, cls) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + label + '</th><td>' + valueHtml + '</td></tr>';
+  }
+  function line(label, html) {
+    return '<div class="l"><span>' + label + '</span><b>' + html + '</b></div>';
+  }
+  function mw(n) { return PLH.fmtManWon(n); }
+
+  function render() {
+    var raw = collect();
+    var errs = PLH.validate(raw);
+    var a = PLH.analyze(raw);
+    var sel = a.selected, lm = a.monthly, dfr = a.defer, np = a.np, my = a.myth;
+    var y26 = a.y2026, y27 = a.y2027;
+    var html = '';
+
+    if (errs.length) {
+      html += '<div class="err"><b>입력을 확인해 주세요.</b><ul>';
+      errs.forEach(function (e) { html += '<li>' + e + '</li>'; });
+      html += '</ul></div>';
+    }
+
+    // ---------- ① 요약
+    html += '<div class="verdict' + (a.headline.deferOn ? '' : ' alt') + '">';
+    html += '<span class="pill">' + (a.headline.deferOn ? '납입고지 유예 · 복직 첫 급여 정산' : '유예 안 함 · 휴직 중 매달 납부') + '</span>';
+    html += '<div class="amt">' + PLH.won(a.headline.amount) + '<small>' + a.headline.label + '</small></div>';
+    if (a.headline.deferOn) {
+      html += '<p class="vline">건강보험료 <b>' + PLH.won(sel.healthTotal) + '</b> + 장기요양보험료 <b>' + PLH.won(sel.longTotal) + '</b> ('
+        + sel.year + '년 요율 ' + PLH.fmtPct(sel.ratio * 100, 2) + ') = <b>' + PLH.won(sel.total) + '</b>'
+        + (sel.year === '2026' ? ' · 2027년 요율이면 ' + PLH.won(y27.total) : ' · 2026년 요율이면 ' + PLH.won(y26.total)) + '</p>';
+    } else {
+      html += '<p class="vline">휴직 중 매달 건강보험료 <b>' + PLH.won(sel.healthMonthly) + '</b> + 장기요양보험료 <b>' + PLH.won(sel.longMonthly)
+        + '</b> = <b>' + PLH.won(sel.monthlyTotal) + '</b> (' + sel.year + '년 요율). 복직 뒤 한꺼번에 정산할 금액은 없습니다.</p>';
+    }
+    html += '<p class="vline">같은 조건을 60% 경감으로 계산하면 <b>' + PLH.won(my.total) + '</b> — 실제의 <b>' + PLH.fmtRatio(my.ratio) + '</b>입니다.</p>';
+    html += '</div>';
+
+    // ---------- ② 휴직 중 건강보험료
+    html += '<div class="card"><h2 class="h">② 휴직 중 건강보험료 — 월 단위</h2><table class="tbl">';
+    html += row('휴직 전 월 보수월액', mw(lm.pay));
+    html += row('정상 월 보험료 <span class="sm">노사 합산 = 보수월액 × 7.19%</span>', mw(lm.normal.premium));
+    html += row('정상 월 본인 부담 <span class="sm">50%</span>', mw(lm.normal.half));
+    if (lm.type === 'childcare') {
+      html += row('경감 후 월 보험료 <span class="sm">하한 20,160원까지 내려감</span>', mw(lm.afterPremium), 'ok');
+    } else if (lm.type === 'unpaid') {
+      html += row('경감 후 월 보험료 <span class="sm">정상 보험료의 50% 경감</span>', mw(lm.afterPremium), 'ok');
+    } else {
+      html += row('휴직 중 보수 기준 보험료 <span class="sm">휴직 중 월 보수 ' + mw(lm.paidDuring) + ' × 7.19%</span>', mw(lm.duringPremium));
+      html += row('경감 후 월 보험료 <span class="sm">차액 ' + mw(lm.relief * 2) + '의 50% 경감</span>', mw(lm.afterPremium), 'ok');
+    }
+    html += row('경감 후 월 본인 부담', mw(lm.afterHalf), 'ok');
+    html += row('월 경감액 <span class="sm">본인 몫 ' + mw(lm.reliefHalf) + ' · 경감률 ' + PLH.fmtPct(lm.reliefPct * 100, 1) + '</span>', mw(lm.relief));
+    html += row('휴직 ' + a.input.months + '개월 건강보험료 <span class="sm">본인 부담 ' + PLH.won(lm.afterHalf) + ' × ' + a.input.months + '</span>', mw(sel.healthTotal));
+    html += row('장기요양보험료 ' + a.input.months + '개월 <span class="sm">' + sel.year + '년 ' + PLH.fmtPct(sel.ratio * 100, 2) + ' · 월 ' + PLH.won(sel.longMonthly) + '</span>', mw(sel.longTotal));
+    html += '<tr class="sum"><th>합계 <span class="sm">' + sel.year + '년 요율</span></th><td>' + PLH.won(sel.total) + '</td></tr>';
+    html += '</table>';
+    html += '<div class="split">';
+    html += '<div><div class="h">2026년 요율 (장기요양 13.14%)</div>'
+      + line('건강보험료', PLH.won(y26.healthTotal))
+      + line('장기요양보험료', PLH.won(y26.longTotal))
+      + line('합계', PLH.won(y26.total))
+      + line('매달 환산', PLH.won(y26.monthlyTotal)) + '</div>';
+    html += '<div><div class="h">2027년 요율 (장기요양 13.90%)</div>'
+      + line('건강보험료', PLH.won(y27.healthTotal))
+      + line('장기요양보험료', PLH.won(y27.longTotal))
+      + line('합계', PLH.won(y27.total))
+      + line('매달 환산', PLH.won(y27.monthlyTotal)) + '</div>';
+    html += '</div>';
+    html += '<p class="note">' + (lm.type === 'childcare'
+      ? '육아휴직은 2019년 1월 1일부터 휴직 전월 보험료와 하한(20,160원) 기준 보험료의 차액을 전액 경감합니다. 그래서 월급이 높을수록 경감액이 커지고, 휴직 중 내는 돈은 하한 수준으로 같습니다.'
+      : (lm.type === 'unpaid'
+        ? '무급휴직은 휴직 전월 보험료의 50%만 경감합니다. 육아휴직의 차액 전액 경감과 다릅니다.'
+        : '유보수 휴직은 휴직 전월 기준 보험료와 휴직 중 보수 기준 보험료의 차액을 50% 경감합니다.')) + '</p>';
+    html += '</div>';
+
+    // ---------- ③ 60% 경감 오해
+    html += '<div class="card"><h2 class="h">③ 60% 경감으로 계산하면 — 2018년에 끝난 제도</h2><table class="tbl">';
+    html += row('60% 경감 → 남는 보험료 <span class="sm">정상 월 보험료의 40%</span>', mw(my.premium));
+    html += row('그 본인 몫', mw(my.half));
+    html += row('60% 경감 ' + a.input.months + '개월', mw(my.total), 'no');
+    html += row('실제 ' + a.input.months + '개월 건강보험료 <span class="sm">' + (lm.type === 'childcare' ? '차액 전액 경감' : '50% 경감') + '</span>', mw(my.actualHealthTotal), 'ok');
+    html += '<tr class="sum"><th>차이 <span class="sm">60% 경감 − 실제</span></th><td>' + mw(my.diff) + ' · ' + PLH.fmtRatio(my.ratio) + '</td></tr>';
+    html += '</table>';
+    html += '<div class="plan"><div class="big">' + (lm.type === 'childcare'
+      ? '60%로 계산하면 ' + PLH.won(my.total) + ', 실제는 ' + PLH.won(my.actualHealthTotal)
+      : '이 조건의 실제 건강보험료는 ' + PLH.won(my.actualHealthTotal)) + '</div>';
+    html += '<p>' + (lm.type === 'childcare'
+      ? '2019년 이전 60% 경감은 정상 보험료의 40%를 남기는 방식이었습니다. 지금은 하한 기준 보험료까지 내려 주니, 보수월액이 높을수록 차이가 ' + PLH.fmtRatio(my.ratio) + '까지 벌어집니다.'
+      : '60% 경감은 2018년까지의 육아휴직 제도입니다. 지금 육아휴직이면 휴직 종류를 육아휴직으로 바꿔 보세요.') + '</p></div>';
+    html += '<p class="note">무급휴직이면 정상 보험료의 50%가 남습니다. 월급 300만 원·12개월 무급휴직이면 건강보험료 ' + PLH.won(PLH.yearView({ pay: lm.pay, months: a.input.months, type: 'unpaid' }, '2026').healthTotal)
+      + ' — 월 보험료 215,700원의 정확히 3배입니다.</p>';
+    html += '</div>';
+
+    // ---------- ④ 복직 후 정산
+    html += '<div class="card"><h2 class="h">④ 복직 후 정산 — 유예분과 분할납부</h2>';
+    if (a.headline.deferOn) {
+      html += '<table class="tbl">';
+      html += row('유예분 <span class="sm">경감 후 월 보험료 ' + PLH.won(lm.afterPremium) + ' × ' + a.input.months + '개월 · 노사 합산</span>', mw(dfr.backPay));
+      html += row('그중 본인 부담', mw(dfr.backHalf));
+      html += row('복직 첫 급여 공제 <span class="sm">본인 부담 + 장기요양(' + sel.year + '년)</span>', mw(dfr.backHalf + sel.longTotal), 'no');
+      html += row('비교 기준 월 보험료 <span class="sm">정상 월 보험료(' + mw(dfr.refMonthly) + ') × 3 = ' + mw(dfr.refMonthly * 3) + '</span>', mw(dfr.refMonthly));
+      html += '<tr class="sum"><th>유예분 ÷ 월 보험료</th><td>' + PLH.fmtRatio(dfr.multiple) + '</td></tr>';
+      html += '</table>';
+      html += '<div class="plan"><div class="big">' + (dfr.eligible
+        ? '분할납부 가능 — 최대 ' + dfr.maxInst + '회 (1회 ' + PLH.won(dfr.perInst) + ')'
+        : '분할납부 대상 아님 — 3배 요건 미달') + '</div>';
+      html += '<p>' + (dfr.eligible
+        ? '유예분이 월 보험료의 ' + PLH.fmtRatio(dfr.multiple) + '배로 3배 이상입니다. 회사가 유예 해지 신청 때 분할납부를 함께 신청하면 12회 범위에서 나눌 수 있지만, 1회 금액이 월 보험료 이상이어야 해서 실제 회차는 ' + dfr.maxInst + '회입니다.'
+        : '유예분 ' + PLH.won(dfr.backPay) + '이 월 보험료 ' + PLH.won(dfr.refMonthly) + '의 ' + PLH.fmtRatio(dfr.multiple) + '배라 3배에 못 미칩니다. 복직 후 보수가 지급되는 첫 달 급여에서 한 번에 공제됩니다.')
+        + '</p></div>';
+      html += '<p class="note">3배 요건을 넘는 보수월액은 <b>' + PLH.won(dfr.thresholdPay) + ' 이하</b>입니다(휴직 ' + a.input.months + '개월 기준). 1회 금액이 월 보험료 이상이어야 해 12회를 다 채우지 못하는 경우가 많습니다.</p>';
+      html += '<p class="note">분할 한도는 2026년 9월 28일 시행규칙 개정으로 10회에서 12회로 늘었습니다(보건복지부령 제1202호). 납입고지 유예는 회사가 휴직 사유가 발생한 날부터 14일 이내에 신청합니다.</p>';
+    } else {
+      html += '<div class="plan"><div class="big">유예를 신청하지 않았습니다 — 정산할 유예분 없음</div>';
+      html += '<p>휴직 중 매달 본인 부담 ' + PLH.won(sel.monthlyTotal) + '(건강보험료 ' + PLH.won(sel.healthMonthly) + ' + 장기요양 ' + PLH.won(sel.longMonthly) + ')을 내고, 복직 뒤 한꺼번에 빠지는 금액은 없습니다. 유예를 신청하면 휴직 중 0원, 복직 첫 급여에서 ' + PLH.won(sel.total) + '이 공제됩니다.</p></div>';
+      html += '<table class="tbl" style="margin-top:12px">';
+      html += row('유예 신청 시 유예분 <span class="sm">노사 합산</span>', mw(dfr.backPay));
+      html += row('유예 신청 시 복직 첫 급여 공제 <span class="sm">본인 부담</span>', mw(dfr.backHalf + sel.longTotal));
+      html += row('유예분 ÷ 월 보험료', PLH.fmtRatio(dfr.multiple) + (dfr.eligible ? ' → 분할납부 가능' : ' → 3배 미달'));
+      html += row('3배 경계 보수월액', PLH.won(dfr.thresholdPay) + ' 이하');
+      html += '</table>';
+    }
+    html += '</div>';
+
+    // ---------- ⑤ 국민연금
+    html += '<div class="card"><h2 class="h">⑤ 국민연금 — 유예가 아니라 납부예외</h2><table class="tbl">';
+    html += row('기준소득월액 <span class="sm">2026.7~2027.6: 41만~659만 원</span>', mw(np.basePay));
+    html += row('2026년 9.5% · 월', mw(np.monthly2026));
+    html += row('2026년 ' + a.input.months + '개월 추납', mw(np.total2026));
+    html += row('2027년 10% · 월', mw(np.monthly2027));
+    html += row('2027년 ' + a.input.months + '개월 추납', mw(np.total2027));
+    html += '</table>';
+    html += '<p class="note">납부예외를 신청하면 휴직 중 한 푼도 내지 않지만 그 기간은 가입기간에 산입되지 않습니다(국민연금법 §91②). 신청은 사유가 생긴 달의 다음 달 15일까지(시행규칙 §41). 빈 기간은 10년(120개월) 미만 범위에서 추납으로 채울 수 있고, 추납 금액은 신청일 기준소득월액 × 보험료율 × 개월입니다.</p>';
+    html += '<table class="tbl compact" style="margin-top:12px"><tr><th>구분</th><th style="text-align:center">건강보험</th><th style="text-align:center">국민연금</th></tr>';
+    html += '<tr><th>휴직 중</th><td style="text-align:center">고지 유예 + 경감, 하한 수준만</td><td style="text-align:center">납부예외 신청 시 한 푼도 안 냄</td></tr>';
+    html += '<tr><th>신청 주체·기한</th><td style="text-align:center">회사 · 사유 발생일부터 14일 이내</td><td style="text-align:center">회사 · 다음 달 15일까지</td></tr>';
+    html += '<tr><th>복직 뒤</th><td style="text-align:center">첫 급여에서 유예분 공제</td><td style="text-align:center">납부재개 신고, 추가 납부 없음</td></tr>';
+    html += '<tr><th>기간의 의미</th><td style="text-align:center">가입기간 그대로, 돈만 나중에</td><td style="text-align:center">가입기간에서 빠짐</td></tr>';
+    html += '</table></div>';
+
+    // ---------- ⑥ 확인할 점
+    if (a.warnings.length) {
+      html += '<div class="card"><h2 class="h">확인할 점</h2><div class="warns"><ul>';
+      a.warnings.forEach(function (x) {
+        html += '<li class="' + (x.level === 'info' ? '' : x.level) + '">' + x.text + '</li>';
+      });
+      html += '</ul></div></div>';
+    }
+
+    out.innerHTML = html;
+    out.hidden = false;
+  }
+
+  var timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(render, 160); }
+  ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, schedule); });
+
+  var chipMap = { pay: 'pay', months: 'months', type: 'type', defer: 'defer', year: 'year', paid: 'paidDuring' };
+  function setChips(boxId) {
+    var box = $(boxId);
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var hit = false;
+      for (var k in chipMap) {
+        var v = t.getAttribute('data-' + k);
+        if (v !== null) { hit = true; $(chipMap[k]).value = v; }
+      }
+      if (!hit) return;
+      Array.prototype.forEach.call(box.children, function (b) {
+        b.setAttribute('aria-pressed', b === t ? 'true' : 'false');
+      });
+      $('pay').dispatchEvent(new Event('input'));
+      $('paidDuring').dispatchEvent(new Event('input'));
+      $('months').dispatchEvent(new Event('input'));
+      render();
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  setChips('chipsPreset');
+
+  $('go').addEventListener('click', function () {
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('demo').addEventListener('click', function () {
+    $('pay').value = '3000000'; $('months').value = '12'; $('type').value = 'childcare';
+    $('paidDuring').value = '0'; $('defer').value = 'yes'; $('year').value = '2026';
+    ['pay', 'paidDuring', 'months'].forEach(function (id) { $(id).dispatchEvent(new Event('input')); });
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  (function init() {
+    ['pay', 'paidDuring', 'months'].forEach(function (id) { $(id).dispatchEvent(new Event('input')); });
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
