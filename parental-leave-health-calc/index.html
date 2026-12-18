@@ -303,6 +303,10 @@ details.faq p b{color:var(--ac)}
     var a = PLH.analyze(raw);
     var sel = a.selected, lm = a.monthly, dfr = a.defer, np = a.np, my = a.myth;
     var y26 = a.y2026, y27 = a.y2027;
+    var chv = PLH.yearView({ pay: lm.pay, months: a.input.months, type: 'childcare' }, '2026');
+    var chvSel = PLH.yearView({ pay: lm.pay, months: a.input.months, type: 'childcare' }, sel.year);
+    var mythDiff = my.total - chv.healthTotal;
+    var mythRatio = chv.healthTotal > 0 ? my.total / chv.healthTotal : 0;
     var html = '';
 
     if (errs.length) {
@@ -323,7 +327,11 @@ details.faq p b{color:var(--ac)}
       html += '<p class="vline">휴직 중 매달 건강보험료 <b>' + PLH.won(sel.healthMonthly) + '</b> + 장기요양보험료 <b>' + PLH.won(sel.longMonthly)
         + '</b> = <b>' + PLH.won(sel.monthlyTotal) + '</b> (' + sel.year + '년 요율). 복직 뒤 한꺼번에 정산할 금액은 없습니다.</p>';
     }
-    html += '<p class="vline">같은 조건을 60% 경감으로 계산하면 <b>' + PLH.won(my.total) + '</b> — 실제의 <b>' + PLH.fmtRatio(my.ratio) + '</b>입니다.</p>';
+    if (lm.type === 'childcare') {
+      html += '<p class="vline">같은 조건을 60% 경감으로 계산하면 <b>' + PLH.won(my.total) + '</b> — 실제의 <b>' + PLH.fmtRatio(my.ratio) + '</b>입니다.</p>';
+    } else {
+      html += '<p class="vline">육아휴직이라면 같은 월급·기간에 ' + a.input.months + '개월 합계 <b>' + PLH.won(chvSel.total) + '</b>입니다(60% 경감 오해는 <b>' + PLH.won(my.total) + '</b>).</p>';
+    }
     html += '</div>';
 
     // ---------- ② 휴직 중 건강보험료
@@ -369,15 +377,12 @@ details.faq p b{color:var(--ac)}
     html += row('60% 경감 → 남는 보험료 <span class="sm">정상 월 보험료의 40%</span>', mw(my.premium));
     html += row('그 본인 몫', mw(my.half));
     html += row('60% 경감 ' + a.input.months + '개월', mw(my.total), 'no');
-    html += row('실제 ' + a.input.months + '개월 건강보험료 <span class="sm">' + (lm.type === 'childcare' ? '차액 전액 경감' : '50% 경감') + '</span>', mw(my.actualHealthTotal), 'ok');
-    html += '<tr class="sum"><th>차이 <span class="sm">60% 경감 − 실제</span></th><td>' + mw(my.diff) + ' · ' + PLH.fmtRatio(my.ratio) + '</td></tr>';
+    html += row('실제 육아휴직 ' + a.input.months + '개월 건강보험료 <span class="sm">차액 전액 경감 → 하한 20,160원</span>', mw(chv.healthTotal), 'ok');
+    html += '<tr class="sum"><th>차이 <span class="sm">60% 경감 − 실제 육아휴직</span></th><td>' + mw(mythDiff) + ' · ' + PLH.fmtRatio(mythRatio) + '</td></tr>';
     html += '</table>';
-    html += '<div class="plan"><div class="big">' + (lm.type === 'childcare'
-      ? '60%로 계산하면 ' + PLH.won(my.total) + ', 실제는 ' + PLH.won(my.actualHealthTotal)
-      : '이 조건의 실제 건강보험료는 ' + PLH.won(my.actualHealthTotal)) + '</div>';
-    html += '<p>' + (lm.type === 'childcare'
-      ? '2019년 이전 60% 경감은 정상 보험료의 40%를 남기는 방식이었습니다. 지금은 하한 기준 보험료까지 내려 주니, 보수월액이 높을수록 차이가 ' + PLH.fmtRatio(my.ratio) + '까지 벌어집니다.'
-      : '60% 경감은 2018년까지의 육아휴직 제도입니다. 지금 육아휴직이면 휴직 종류를 육아휴직으로 바꿔 보세요.') + '</p></div>';
+    html += '<div class="plan"><div class="big">60%로 계산하면 ' + PLH.won(my.total) + ', 실제 육아휴직은 ' + PLH.won(chv.healthTotal) + '</div>';
+    html += '<p>2019년 이전 60% 경감은 정상 보험료의 40%를 남기는 방식이었습니다. 지금은 하한 기준 보험료까지 내려 주니, 보수월액이 높을수록 차이가 ' + PLH.fmtRatio(mythRatio) + '까지 벌어집니다.'
+      + (lm.type === 'childcare' ? '' : ' 지금 고른 휴직 종류의 금액은 위 ②를 보세요.') + '</p></div>';
     var unv = PLH.yearView({ pay: lm.pay, months: a.input.months, type: 'unpaid' }, '2026');
     html += '<p class="note">무급휴직이면 정상 보험료의 50%가 남습니다. 이 조건을 무급휴직으로 계산하면 건강보험료 ' + PLH.won(unv.healthTotal)
       + ' — 월 보험료 ' + PLH.won(lm.normal.premium) + '의 ' + PLH.fmtRatio(unv.healthTotal / lm.normal.premium) + '입니다.</p>';
