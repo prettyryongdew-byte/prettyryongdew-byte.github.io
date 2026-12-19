@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>실업급여 계산기 2026｜1일 상한 68,100원·하한 66,048원·소정급여일수 120~270일·조기재취업수당</title>
+<meta name="description" content="퇴직 전 3개월 임금과 이직일·연령·피보험기간만 넣으면 2026년 실업급여(구직급여) 1일 실수령액(상한 68,100원·하한 66,048원), 소정급여일수와 총액, 수급기간, 조기재취업수당(잔여의 50%)까지 바로 계산합니다. 비과세라 표시 금액이 그대로 실수령액입니다.">
+<meta name="theme-color" content="#12263f">
+<link rel="canonical" href="https://prettyryongdew-byte.github.io/unemployment-benefit-calc/">
+<style>
+:root{
+  --bg:#fbfaf6; --panel:#ffffff; --soft:#f5f3ed; --line:#e6e2d8;
+  --tx:#12263f; --mu:#6b7787; --ac:#12263f; --ac2:#1e4a7a; --ac-soft:#e9eef5;
+  --warn:#8a4b00; --warn-soft:#fdf5e6; --bad:#a3312c; --bad-soft:#fdecea;
+  --ok:#155e3d; --ok-soft:#eaf4ee; --gold:#a8853f; --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font:16px/1.62 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  padding:0 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+.top{text-align:center;margin-bottom:22px}
+.badge{display:inline-block;background:var(--ac-soft);color:var(--ac2);font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:999px}
+h1{font-size:23px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.02em}
+.sub{margin:0;color:var(--mu);font-size:14px}
+.meta{margin:14px 0 0;font-size:12px;color:var(--mu);line-height:1.7}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:15px;font-weight:800;color:var(--ac)}
+.step i{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.steplead{margin:0 0 14px 30px;font-size:12px;color:var(--mu);line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.lab{font-size:13px;font-weight:700;color:#25384f}
+.hint{font-size:11.5px;color:var(--mu);font-weight:500;line-height:1.55;display:block}
+input.money,select.sel,input.date{
+  width:100%;height:46px;padding:0 12px;border:1.4px solid #d9d4c8;border-radius:10px;
+  background:#fff;color:var(--tx);font:inherit;font-size:16px;font-weight:600;
+}
+input.money{text-align:right;font-variant-numeric:tabular-nums}
+select.sel,input.date{font-size:15px;padding:0 8px}
+input:focus,select:focus{outline:none;border-color:var(--ac2);box-shadow:0 0 0 3px rgba(30,74,122,.12)}
+input[readonly]{background:#f7f6f2;color:var(--mu)}
+.read{font-size:11.5px;color:var(--ac2);font-weight:700;min-height:15px;text-align:right}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.2px solid var(--line);background:#fff;color:#35506e;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{border-color:var(--ac2);background:var(--ac-soft);color:var(--ac2)}
+.btn{width:100%;height:54px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;
+  font-size:17px;font-weight:800;cursor:pointer;margin:4px 0 10px;box-shadow:0 8px 18px -12px rgba(18,38,63,.75)}
+.btn:hover{background:#0b1a2c}
+.btn.ghost{background:#fff;color:var(--ac2);border:1.4px solid var(--line);box-shadow:none;height:46px;font-size:14px}
+.btn.ghost:hover{background:var(--soft)}
+.err{background:var(--bad-soft);border:1px solid #f2cdc9;color:#7a2a25;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.err ul{margin:6px 0 0;padding-left:18px}
+#out[hidden]{display:none}
+.verdict{border-radius:var(--r);padding:18px;margin-bottom:14px;border:1px solid #d7e3da;background:var(--ok-soft)}
+.verdict.alt{border-color:#e6dfc8;background:var(--warn-soft)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--ok)}
+.verdict.alt .pill{color:var(--warn)}
+.amt{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.amt small{font-size:13px;font-weight:700;color:var(--mu);margin-left:7px}
+.vline{margin:0;font-size:13.5px;color:#3d5169;line-height:1.68}
+.vline b{color:var(--ac)}
+.vline + .vline{margin-top:4px}
+h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
+h2.h:first-child{margin-top:0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:600;color:#3d5169}
+.tbl td{text-align:right;font-weight:700;white-space:nowrap}
+.tbl tr:last-child th,.tbl tr:last-child td{border-bottom:0}
+.tbl tr.sum th,.tbl tr.sum td{font-weight:800;color:var(--ac);border-top:1.4px solid #cfd9d2;border-bottom:0;padding-top:11px}
+.tbl .sm{display:block;font-size:11px;font-weight:500;color:var(--mu);white-space:normal}
+.tbl .ok{color:var(--ok)}
+.tbl .no{color:var(--bad)}
+.tbl .mid{color:var(--warn)}
+.tbl.compact th,.tbl.compact td{padding:7px 2px;font-size:13px}
+.split{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.split>div{flex:1 1 210px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.split .h{font-size:12.5px;font-weight:800;color:var(--ac2);margin-bottom:6px}
+.split .l{font-size:12.5px;color:#3d5169;display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.split .l b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:var(--soft);margin-top:10px}
+.plan .big{font-size:14px;font-weight:800;color:var(--ac)}
+.plan p{margin:6px 0 0;font-size:12.5px;color:#3d5169;line-height:1.65}
+.note{font-size:12px;color:var(--mu);line-height:1.65;margin:10px 0 0}
+.warns{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.warns ul{margin:0;padding-left:18px}
+.warns li{font-size:12.5px;color:#3d5169;line-height:1.65;margin-bottom:7px}
+.warns li:last-child{margin-bottom:0}
+.warns li.bad{color:#7a2a25}
+.warns li.warn{color:#6d3d00}
+.warns li.ok{color:#155e3d}
+.foot{margin-top:22px;font-size:11.5px;color:var(--mu);line-height:1.75;border-top:1px dashed var(--line);padding-top:14px}
+.foot b{color:#3d5169}
+.cta{display:block;text-decoration:none;color:inherit;border:1px solid #d7e3da;background:var(--ac-soft);border-radius:12px;padding:14px 16px;margin-top:14px}
+.cta .t{font-size:13.5px;font-weight:800;color:var(--ac)}
+.cta .d{font-size:12px;color:#3d5169;margin-top:3px}
+.cta+.cta{margin-top:8px}
+details.faq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);margin-top:12px}
+details.faq summary{font-size:13px;font-weight:800;color:var(--ac2);cursor:pointer;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary:before{content:'＋ ';font-weight:800}
+details.faq[open] summary:before{content:'－ '}
+details.faq p{margin:8px 0 0;font-size:12.5px;color:#3d5169;line-height:1.7}
+details.faq p b{color:var(--ac)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"2026년 실업급여(구직급여) 하루 금액은 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 1월 1일 이후 이직자는 1일 상한액 68,100원(기초일액 상한 113,500원의 60%), 8시간 기준 하한액 66,048원(최저임금 10,320원의 80% × 8시간)입니다. 퇴직 전 3개월 평균임금의 60%로 계산하며, 이 범위 밖이면 상한·하한을 적용합니다. 1일 소정근로시간이 8시간 미만이면 하한액은 시간에 비례해 낮아집니다(1시간 8,256원). 구직급여는 비과세라 세금을 떼지 않습니다."}},
+{"@type":"Question","name":"실업급여는 며칠 동안 받나요?","acceptedAnswer":{"@type":"Answer","text":"이직일 당시 연령과 피보험기간에 따라 120~270일입니다. 50세 미만은 1년 미만 120일, 1~3년 150일, 3~5년 180일, 5~10년 210일, 10년 이상 240일이고, 50세 이상 또는 장애인은 120·180·210·240·270일입니다. 이직일 다음 날부터 12개월 안에 실업인정을 받은 날에 대해 지급하며, 실업 신고일부터 7일은 대기기간으로 지급하지 않습니다."}},
+{"@type":"Question","name":"조기재취업수당은 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"실업 신고일(수급자격 인정 신청일)부터 14일이 지난 뒤 재취업하고, 재취업일 전날 기준 소정급여일수의 1/2 이상이 남은 상태에서 12개월 이상 계속 고용(또는 사업 영위)하면 잔여 소정급여일수 × 1일 구직급여일액 × 1/2을 받습니다. 240일 중 60일을 받고 재취업하면 잔여 180일 × 68,100원 × 1/2 = 6,129,000원입니다. 재취업일부터 12개월이 지난 뒤 청구합니다."}},
+{"@type":"Question","name":"자진퇴사도 실업급여를 받을 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"단순 자진퇴사는 원칙적으로 수급자격이 제한됩니다. 다만 1년 이내 2개월 이상 임금체불·최저임금 미달·근로조건 저하, 직장 내 괴롭힘·성희롱, 차별대우, 통근 3시간 이상, 도산·폐업, 권고사직·정년·계약기간 만료, 질병·부상, 임신·출산·육아휴직 불허 등 고용보험법 시행규칙 별표 2의 정당한 이직 사유에 해당하면 인정됩니다."}},
+{"@type":"Question","name":"2027년 실업급여는 어떻게 바뀌나요?","acceptedAnswer":{"@type":"Answer","text":"2027년 최저임금 10,700원으로 하한액은 8시간 기준 68,480원(2026년 66,048원)으로 오릅니다. 상한액은 현행 시행령 68,100원 그대로면 하한보다 낮아 고용보험법 §46②에 따라 하한액이 지급됩니다. 상한을 하한의 103%(약 70,534원)로 연동하는 개정안은 2026년 9월 22일 입법예고됐고 기준일 현재 공포 전입니다. 주 7일 → 주 6일 지급 개편안도 법률 개정 전 발표안입니다."}}
+]}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge">2026-12-20 기준 · 2026년 이직자 확정 기준 · 2027년 하한 68,480원 확정</span>
+    <h1>실업급여 계산기<br>실수령액 · 수급기간 · 조기재취업수당</h1>
+    <p class="sub">퇴직 전 3개월 임금과 이직일·연령·피보험기간만 넣으면 1일 구직급여액(상한 68,100원·하한 66,048원), 받는 일수와 총액, 조기재취업수당까지 바로 나옵니다. 구직급여는 비과세라 표시 금액이 그대로 실수령액입니다.</p>
+    <p class="meta">고용보험법 §40·§45·§46·§48·§49·§50 및 별표 1 · 시행령 §68(기초일액 상한 113,500원)·§84·§85·§86(조기재취업수당)<br>2026년 최저임금 고시 제2025-47호(10,320원) · 2027년 고시 제2026-60호(10,700원) · 소득세법 §12③마목(비과세)<br>기준일 2026-12-20</p>
+  </header>
+
+  <form id="f" autocomplete="off" novalidate>
+
+    <section class="card">
+      <h2 class="step"><i>1</i>퇴직 전 임금 · 이직일 · 가입기간</h2>
+      <p class="steplead">퇴직 전 3개월 임금총액(세전, 수당·상여 포함)과 마지막 근무일을 기준으로 1일 구직급여액과 소정급여일수를 계산합니다.</p>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="salary3m">퇴직 전 3개월 임금총액 (원)</label>
+          <input class="money" id="salary3m" inputmode="numeric" value="12000000" placeholder="12000000">
+          <div class="read" id="salaryRead"></div>
+          <span class="hint">기본급·수당·상여금을 더한 3개월 합계. 세전 금액.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="leaveDate">이직일 (마지막 근무일)</label>
+          <input class="date" id="leaveDate" type="date" value="2026-11-30">
+          <div class="read" id="leaveRead"></div>
+          <span class="hint">이직일 다음 날부터 12개월이 수급기간입니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="hours">1일 소정근로시간</label>
+          <select class="sel" id="hours">
+            <option value="8" selected>8시간 (보통 교대 없음)</option>
+            <option value="7">7시간</option>
+            <option value="6">6시간</option>
+            <option value="5">5시간</option>
+            <option value="4">4시간</option>
+            <option value="3">3시간</option>
+            <option value="2">2시간</option>
+            <option value="1">1시간</option>
+          </select>
+          <span class="hint">하한액이 시간에 비례합니다(1시간 8,256원).</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="age">이직일 당시 연령</label>
+          <select class="sel" id="age">
+            <option value="under50" selected>만 50세 미만</option>
+            <option value="over50">만 50세 이상 또는 장애인</option>
+          </select>
+          <span class="hint">50세 이상·장애인은 1년 이상 구간부터 30일 많습니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="insured">피보험기간 (고용보험 가입기간)</label>
+          <select class="sel" id="insured">
+            <option value="lt1">1년 미만</option>
+            <option value="1to3" selected>1년 이상 ~ 3년 미만</option>
+            <option value="3to5">3년 이상 ~ 5년 미만</option>
+            <option value="5to10">5년 이상 ~ 10년 미만</option>
+            <option value="ge10">10년 이상</option>
+          </select>
+          <span class="hint">3년 이내 전 직장 기간 합산(구직급여 받은 기간 제외).</span>
+        </div>
+      </div>
+      <div class="chips" id="chipsPreset">
+        <button class="chip" type="button" data-salary3m="12000000" data-leave="2026-11-30" data-hours="8" data-age="under50" data-insured="1to3" data-insureddays="365" data-base="18" data-sep="involuntary" data-used="60" data-after14="yes" data-keep12="yes" data-excluded="none" data-newage="0">상한액 3년 미만</button>
+        <button class="chip" type="button" data-salary3m="6000000" data-leave="2026-11-30" data-hours="8" data-age="over50" data-insured="5to10" data-insureddays="400" data-base="18" data-sep="involuntary" data-used="60" data-after14="yes" data-keep12="yes" data-excluded="none" data-newage="0">하한액 5년 이상 50세+</button>
+        <button class="chip" type="button" data-salary3m="18000000" data-leave="2026-11-30" data-hours="8" data-age="under50" data-insured="ge10" data-insureddays="1095" data-base="18" data-sep="involuntary" data-used="60" data-after14="yes" data-keep12="yes" data-excluded="none" data-newage="0">조기재취업 시뮬레이션</button>
+        <button class="chip" type="button" data-salary3m="18000000" data-leave="2026-11-30" data-hours="8" data-age="under50" data-insured="ge10" data-insureddays="1095" data-base="18" data-sep="involuntary" data-used="120" data-after14="yes" data-keep12="yes" data-excluded="none" data-newage="0">1/2 경계 — 120일</button>
+        <button class="chip" type="button" data-salary3m="12000000" data-leave="2025-12-31" data-hours="8" data-age="under50" data-insured="1to3" data-insureddays="365" data-base="18" data-sep="involuntary" data-used="60" data-after14="yes" data-keep12="yes" data-excluded="none" data-newage="0">2025년 이직자</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><i>2</i>수급자격 · 조기재취업 시뮬레이션</h2>
+      <p class="steplead">수급자격 요건(피보험단위기간 180일 이상·비자발적 이직)을 확인하고, 일찍 재취업했을 때 받는 조기재취업수당을 계산합니다.</p>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="insuredDays">피보험단위기간 (일)</label>
+          <input class="money" id="insuredDays" inputmode="numeric" value="365" placeholder="365">
+          <div class="read" id="insuredDaysRead"></div>
+          <span class="hint">이직일 이전 기준기간 중 보수지급 기초가 된 날의 합. 180일 이상.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="basePeriod">기준기간</label>
+          <select class="sel" id="basePeriod">
+            <option value="18" selected>18개월 (일반)</option>
+            <option value="24">24개월 (주 15시간 미만·주 2일 이하)</option>
+            <option value="ext">18개월 + 가산 (질병·휴직 등, 최대 3년)</option>
+          </select>
+          <span class="hint">질병·부상·임신·출산·육아휴직 등으로 30일 이상 보수가 없었다면 가산합니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="separation">이직 사유</label>
+          <select class="sel" id="separation">
+            <option value="involuntary" selected>비자발적 (권고사직·계약만료·정리해고·폐업·정년 등)</option>
+            <option value="justcause">자진퇴사지만 정당한 사유 (임금체불·괴롭힘 등)</option>
+            <option value="voluntary">단순 자진퇴사</option>
+          </select>
+          <span class="hint">자진퇴사도 시행규칙 별표 2 사유면 인정됩니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="usedDays">재취업 전 이미 받은 일수</label>
+          <input class="money" id="usedDays" inputmode="numeric" value="60" placeholder="60">
+          <div class="read" id="usedDaysRead"></div>
+          <span class="hint">조기재취업수당 시뮬레이션용. 실업인정받은 구직급여 일수.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="after14">재취업 시점</label>
+          <select class="sel" id="after14">
+            <option value="yes" selected>실업 신고일부터 14일이 지난 뒤 재취업</option>
+            <option value="no">14일 이내(대기·초기) 재취업</option>
+          </select>
+          <span class="hint">2024.1.1. 이후 신청자는 7일이 아니라 14일 뒤부터입니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="keep12">12개월 이상 계속 고용</label>
+          <select class="sel" id="keep12">
+            <option value="yes" selected>12개월 이상 계속 고용(또는 사업 영위)</option>
+            <option value="no">12개월 미만에 그침</option>
+          </select>
+          <span class="hint">12개월 안에 퇴사·폐업하면 받지 못합니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="excluded">지급 제외 사유</label>
+          <select class="sel" id="excluded">
+            <option value="none" selected>없음</option>
+            <option value="yes">있음 (전 직장 재고용·채용 약속·공무원·2년 내 수령 등)</option>
+          </select>
+          <span class="hint">시행령 §84① 단서·§84②.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="newWage">새 직장 월 급여 (선택, 원)</label>
+          <input class="money" id="newWage" inputmode="numeric" value="0" placeholder="0">
+          <div class="read" id="newWageRead"></div>
+          <span class="hint">월 574만 원 이상이면 조기재취업수당에서 제외됩니다.</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="faq">
+      <summary>2026년 하루 실업급여는 얼마인가요 — 66,048원과 68,100원</summary>
+      <p>2026년 1월 1일 이후 이직자는 퇴직 전 3개월 평균임금의 60%를 받되, <b>1일 상한 68,100원</b>(기초일액 상한 113,500원 × 60%)과 <b>8시간 기준 하한 66,048원</b>(최저임금 10,320원 × 80% × 8시간) 사이로 정해집니다. 2019년 이후 7년 만에 상한이 66,000원에서 오르면서 상·하한 차이가 2,052원으로 좁아져, 대부분은 이 두 금액 중 하나를 받습니다(2025년 이직자는 상한 66,000원·하한 64,192원). 1일 소정근로시간이 8시간 미만이면 하한은 시간에 비례합니다(1시간 8,256원).</p>
+    </details>
+    <details class="faq">
+      <summary>소정급여일수는 어떻게 정해지나요</summary>
+      <p>이직일 당시 연령과 피보험기간으로 정해집니다(고용보험법 §50 별표 1). <b>50세 미만</b>은 1년 미만 120일 · 1~3년 150일 · 3~5년 180일 · 5~10년 210일 · 10년 이상 240일, <b>50세 이상 또는 장애인</b>은 120 · 180 · 210 · 240 · 270일입니다. 이직일 다음 날부터 12개월 안에 실업인정을 받은 날에 대해 지급하며, 실업 신고일부터 7일은 대기기간으로 지급하지 않습니다. 피보험기간은 3년 이내 전 직장과 합산합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>조기재취업수당 — 대기기간은 7일이 아니라 14일입니다</summary>
+      <p>2024년 1월 1일 이후 수급자격을 신청한 사람부터는 <b>실업 신고일부터 14일이 지난 뒤 재취업</b>해야 조기재취업수당 대상입니다. 재취업일 전날 기준 <b>소정급여일수의 1/2 이상</b>이 남아 있고 <b>12개월 이상 계속 고용</b>(또는 사업 영위)하면, <b>잔여 소정급여일수 × 1일 구직급여일액 × 1/2</b>을 받습니다. 240일 중 60일을 받고 재취업하면 180일 × 68,100원 × 1/2 = <b>6,129,000원</b>. 재취업일부터 12개월이 지난 뒤 청구합니다(시행령 §86②).</p>
+    </details>
+    <details class="faq">
+      <summary>자진퇴사도 실업급여를 받을 수 있나요</summary>
+      <p>단순 자진퇴사는 원칙적으로 수급자격이 제한됩니다. 다만 1년 이내 2개월 이상 임금체불·최저임금 미달·근로조건 저하, 직장 내 괴롭힘·성희롱, 차별대우, 통근 3시간 이상, 도산·폐업, 권고사직·정년·계약기간 만료, 질병·부상, 임신·출산·육아휴직 불허 등 <b>고용보험법 시행규칙 별표 2</b>의 정당한 이직 사유에 해당하면 인정됩니다. 사유와 증빙을 고용센터에 제출해야 합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>2027년·2028년에는 어떻게 바뀌나요</summary>
+      <p>2027년 최저임금 10,700원으로 하한은 8시간 기준 <b>68,480원</b>으로 오릅니다. 상한은 현행 시행령 68,100원 그대로면 하한보다 낮아 §46②에 따라 하한이 지급되고, 상한을 하한의 103%(약 70,534원)로 연동하는 개정안은 2026년 9월 22일 입법예고됐지만 기준일 현재 공포 전입니다. 정부가 2026년 9월 1일 발표한 <b>주 6일 지급</b>·조기재취업수당 제외 기준 월 300만 원 개편안도 법률·시행령 개정 전입니다. 2028년 1월 1일부터는 구직급여 산정 기초가 이직 전 3개월 평균임금에서 이직 전 1년간 보수로 바뀝니다(그 전 이직자는 종전 규정).</p>
+    </details>
+
+    <button class="btn" id="go" type="button">내 조건으로 계산하기</button>
+    <button class="btn ghost" id="demo" type="button">예시로 채워 보기 (상한액 3년 미만)</button>
+  </form>
+
+  <div id="out" hidden></div>
+
+  <a class="cta" href="https://smart-kmom.tistory.com/97" target="_blank" rel="noopener">
+    <div class="t">실업급여 2026, 헷갈리는 숫자 정리 →</div>
+    <div class="d">상한 68,100원·하한 66,048원이 좁아진 이유, 소정급여일수 표, 조기재취업수당 14일·1/2·12개월 요건을 스마트케이맘 블로그에 정리했습니다.</div>
+  </a>
+  <a class="cta" href="https://prettyryongdew-byte.github.io/" target="_blank" rel="noopener">
+    <div class="t">다른 무료 계산기 보기 →</div>
+    <div class="d">육아휴직 건강보험료, 실손 4·5세대 전환, 2027 DSR 소득산정, 맞벌이 연말정산 공제 배분, 연금저축·IRP 절세 한도, 가족 간 차용증까지 설치 없이 바로 씁니다.</div>
+  </a>
+
+  <div class="foot">
+    <b>이 계산기가 반영한 것</b><br>
+    · 구직급여일액 — 기초일액(이직일 이전 3개월 임금총액 ÷ 그 기간 총일수) × 60%, 최저구직급여일액 = 최저기초일액(이직일 최저임금 × 1일 소정근로시간) × 80%, 상한 = 기초일액 113,500원 × 60%(고용보험법 §45·§46, 시행령 §68, 대통령령 제35934호 2026.1.1. 시행)<br>
+    · 2026년 이직자: 상한 68,100원 · 하한 8시간 66,048원(최저임금 고시 제2025-47호, 10,320원) / 2025년 이직자: 상한 66,000원 · 하한 8시간 64,192원(10,030원) / 2027년 이직자: 하한 68,480원(고시 제2026-60호, 10,700원), 상한 시행령 개정 전<br>
+    · 소정급여일수 120~270일(§50 별표 1) · 수급기간 이직일 다음 날부터 12개월(§48①) · 대기기간 실업 신고일부터 7일(§49①)<br>
+    · 수급자격 — 기준기간 18개월(가산 최대 3년·초단시간 24개월) 피보험단위기간 180일 이상, 비자발적 이직 또는 시행규칙 별표 2의 정당한 이직 사유(§40·§58·시행규칙 §101)<br>
+    · 조기재취업수당 — 실업 신고일부터 14일 지난 후 재취업, 재취업일 전날 기준 잔여 소정급여일수 1/2 이상, 12개월 이상 계속 고용(또는 사업 영위), 구직급여일액 × 미지급일수 × 1/2, 재취업일부터 12개월 뒤 청구, 월 임금 574만 원 이상·2년 내 수령 이력 등 제외(§64, 시행령 §84~§86, 고시 제2024-60호)<br>
+    · 구직급여 비과세(소득세법 §12③마목)<br><br>
+    <b>반영하지 않은 것</b><br>
+    · 고용노동부 2026.9.1. 고용보험 제도개편 방안(구직급여 주 7일 → 주 6일 지급, 상한 하한 103% 연동, 조기재취업수당 지급 제외 기준 월 300만 원) — 법률·시행령 개정 전 발표안<br>
+    · 2027년 상한액 개정 시행령(2026.9.22. 입법예고, 공고 제2026-446호) — 공포 전, 계산에는 현행 시행령 적용<br>
+    · 2028.1.1. 시행 고용보험법 개정(법률 제21473호): 구직급여 산정 기초를 이직 전 1년간 보수로 변경<br>
+    · 통상임금이 평균임금보다 높을 때의 보정(§45②), 상병급여·연장급여·훈련연장급여, 예술인(16,000원)·노무제공자(26,600원) 구직급여, 일용근로자·자영업자 특례, 실업인정 주기별 지급 일수, 65세 이상 6개월 특례(안내만)<br><br>
+    금액은 원 미만을 버려 계산하고 일부는 만 원 단위로 반올림해 보여 줍니다. 입력한 값은 서버로 전송되지 않고 브라우저에만 남습니다. 참고용 계산이며 실제 수급자격·금액·일수는 고용센터 심사와 실업인정에 따라 달라집니다. 기준일 2026-12-20.
+  </div>
+</div>
+
+<script src="engine.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var f = $('f'), out = $('out');
+
+  function readWon(id, readId) {
+    var el = $(id), rd = $(readId);
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      var n = Number(raw.replace(/[,\s원]/g, ''));
+      if (!isFinite(n)) { rd.textContent = ''; return; }
+      rd.textContent = n > 0 ? UB.fmtManWon(n) : '0원';
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readWon('salary3m', 'salaryRead');
+  readWon('newWage', 'newWageRead');
+
+  function readLeave() {
+    var el = $('leaveDate'), rd = $('leaveRead');
+    if (!el || !rd) return;
+    var upd = function () {
+      var ymd = UB.parseYmd(el.value);
+      if (!ymd) { rd.textContent = ''; return; }
+      var per = UB.avgPeriod(ymd);
+      var r = UB.rulesFor(ymd);
+      rd.textContent = UB.fmtDate(ymd) + ' · 평균임금 ' + per.days + '일 · ' + r.year + '년 상한 ' + UB.won(r.capDaily);
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readLeave();
+
+  function readDays(id, readId, withGap) {
+    var el = $(id), rd = $(readId);
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      var n = Number(raw.replace(/[,\s일]/g, ''));
+      if (!isFinite(n)) { rd.textContent = ''; return; }
+      if (withGap) {
+        rd.textContent = UB.group(n) + '일 · ' + (n >= 180 ? '180일 이상' : '180일까지 ' + UB.group(180 - n) + '일 부족');
+      } else {
+        rd.textContent = UB.group(n) + '일';
+      }
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readDays('insuredDays', 'insuredDaysRead', true);
+  readDays('usedDays', 'usedDaysRead', false);
+
+  function collect() {
+    return {
+      salary3m: $('salary3m').value,
+      leaveDate: $('leaveDate').value,
+      hours: $('hours').value,
+      age: $('age').value,
+      insured: $('insured').value,
+      insuredDays: $('insuredDays').value,
+      basePeriod: $('basePeriod').value,
+      separation: $('separation').value,
+      usedDays: $('usedDays').value,
+      after14: $('after14').value,
+      keep12: $('keep12').value,
+      excluded: $('excluded').value,
+      newWage: $('newWage').value
+    };
+  }
+
+  function row(label, valueHtml, cls) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + label + '</th><td>' + valueHtml + '</td></tr>';
+  }
+  function line(label, html) {
+    return '<div class="l"><span>' + label + '</span><b>' + html + '</b></div>';
+  }
+  function mw(n) { return UB.fmtManWon(n); }
+  function stateHtml(s) {
+    if (s === 'ok') return '<span class="ok">충족</span>';
+    if (s === 'no') return '<span class="no">미달</span>';
+    return '<span class="mid">본인 확인</span>';
+  }
+
+  function render() {
+    var raw = collect();
+    var errs = UB.validate(raw);
+    var a = UB.analyze(raw);
+    var d = a.daily, tv = a.total, el = a.eligibility, ea = a.early;
+    var html = '';
+
+    if (errs.length) {
+      html += '<div class="err"><b>입력을 확인해 주세요.</b><ul>';
+      errs.forEach(function (e) { html += '<li>' + e + '</li>'; });
+      html += '</ul></div>';
+    }
+
+    // ---------- 요약
+    var vcls = el.status === 'ok' ? 'verdict' : 'verdict alt';
+    var pill = el.status === 'ok' ? '수급 가능성 높음' : (el.status === 'check' ? '확인 필요' : '수급 곤란');
+    html += '<div class="' + vcls + '">';
+    html += '<span class="pill">' + pill + '</span>';
+    html += '<div class="amt">' + UB.won(d.benefit) + '<small>1일 구직급여일액 · ' + d.bandLabel + ' · ' + d.leave.y + '년 이직자</small></div>';
+    html += '<p class="vline">소정급여일수 <b>' + tv.days + '일</b> × ' + UB.won(d.benefit) + ' = <b>' + mw(tv.total) + '</b> · 수급기간 <b>' + tv.startText + ' ~ ' + tv.endText + '</b> (이직일 다음 날부터 12개월)</p>';
+    html += '<p class="vline">구직급여는 <b>비과세</b>라(소득세법 §12③마목) 세금을 떼지 않습니다 — 표시 금액이 그대로 <b>실수령액</b>입니다.</p>';
+    if (ea.eligible) {
+      html += '<p class="vline">조기재취업 시뮬레이션: 잔여 <b>' + ea.remaining + '일</b> → 조기재취업수당 <b>' + mw(ea.amount) + '</b> (남은 구직급여 ' + mw(ea.remainBenefit) + '의 절반)</p>';
+    } else {
+      html += '<p class="vline">조기재취업 시뮬레이션: <b>지급 대상 아님</b> — ' + ea.reasons.join(' · ') + '</p>';
+    }
+    if (el.status === 'ok') {
+      html += '<p class="vline">수급자격: 피보험단위기간 <b>' + UB.group(el.days) + '일</b> · ' + el.sepLabel + '</p>';
+    } else {
+      html += '<p class="vline"><b>' + el.summary + '</b> — ' + el.summaryDetail + '</p>';
+    }
+    html += '</div>';
+
+    // ---------- ② 1일 구직급여액
+    html += '<div class="card"><h2 class="h">② 1일 구직급여액 — ' + d.leave.y + '년 이직자 기준</h2><table class="tbl">';
+    html += row('퇴직 전 3개월 임금총액', UB.won(d.salary));
+    html += row('평균임금 산정기간 <span class="sm">' + UB.fmtYmd(d.period.start) + ' ~ ' + UB.fmtYmd(d.period.end) + ' (이직일 전날까지)</span>', d.period.days + '일');
+    html += row('1일 평균임금 <span class="sm">임금총액 ÷ ' + d.period.days + '일 · 원 미만 버림</span>', UB.won(d.avg));
+    html += row('기초일액 상한 <span class="sm">' + d.rule.capNote + '</span>', UB.won(d.capBase));
+    html += row('적용 기초일액 <span class="sm">' + (d.capped ? '상한 적용' : (d.floorApplied ? '최저기초일액 적용' : '평균임금 그대로')) + '</span>', UB.won(d.base));
+    if (d.floorApplied) {
+      html += row('최저구직급여일액 <span class="sm">적용 기초일액 × 80%</span>', UB.won(d.minBenefit));
+    } else {
+      html += row('기초일액 × 60%', UB.won(d.raw60));
+    }
+    if (d.floor62) {
+      html += row('§46② 보정 <span class="sm">60% 금액 ' + UB.won(d.raw60) + ' &lt; 하한</span>', '하한액 적용');
+    }
+    html += row('하한액 <span class="sm">최저임금 ' + UB.won(d.rule.minWage) + ' × 80% × ' + d.hours + '시간</span>', UB.won(d.minBenefit));
+    html += row('상한액 <span class="sm">기초일액 상한 ' + UB.won(d.capBase) + ' × 60%</span>', UB.won(d.capDaily));
+    html += '<tr class="sum"><th>1일 구직급여일액 <span class="sm">' + d.bandLabel + '</span></th><td>' + UB.won(d.benefit) + '</td></tr>';
+    html += '</table>';
+    html += '<p class="note">30일 환산 참고 ' + mw(d.monthly30) + '. 실제 지급은 실업인정을 받은 날에 대해 이뤄지므로 달마다 받는 금액은 인정일 수에 따라 달라집니다. '
+      + (d.leave.y === 2027
+        ? '2027년 이직자는 상한액 시행령이 개정 전이라 현행 시행령(68,100원 → §46②에 따라 하한 68,480원) 기준 참고치입니다. 상한 연동 개정안이 시행되면 상한은 약 70,534원이 됩니다.'
+        : '평균임금이 통상임금보다 적으면 통상임금을 기초일액으로 합니다(§45②).') + '</p>';
+    html += '</div>';
+
+    // ---------- ③ 소정급여일수 · 총액
+    html += '<div class="card"><h2 class="h">③ 소정급여일수 · 총 예상 수급액</h2><table class="tbl">';
+    html += row('이직일 당시 연령', tv.ageLabel);
+    html += row('피보험기간', tv.insuredLabel);
+    html += row('소정급여일수 <span class="sm">고용보험법 §50 · 별표 1</span>', tv.days + '일');
+    html += row('1일 구직급여일액', UB.won(d.benefit));
+    html += row('대기기간 <span class="sm">실업 신고일부터 · 미지급</span>', '7일');
+    html += '<tr class="sum"><th>총 예상 수급액 <span class="sm">' + tv.days + '일 × ' + UB.won(d.benefit) + '</span></th><td>' + UB.won(tv.total) + '</td></tr>';
+    html += '</table>';
+    html += '<div class="split">';
+    html += '<div><div class="h">수급기간</div>'
+      + line('시작 (이직일 다음 날)', tv.startText)
+      + line('만료 (12개월)', tv.endText)
+      + line('대기기간', '7일 (미지급)')
+      + line('30일 환산 참고', mw(tv.daily.monthly30)) + '</div>';
+    var diffTxt = (tv.diffDays >= 0 ? '+' : '') + tv.diffDays + '일';
+    html += '<div><div class="h">' + tv.otherAgeLabel + ' 기준 비교</div>'
+      + line('소정급여일수', tv.otherDays + '일')
+      + line('총 예상 수급액', mw(tv.otherTotal))
+      + line('차이', diffTxt)
+      + line('금액 차이', (tv.diffTotal >= 0 ? '+' : '') + mw(tv.diffTotal)) + '</div>';
+    html += '</div>';
+    html += '<p class="note">소정급여일수는 대기기간이 끝난 다음 날부터 세는 최대 일수입니다. 실업인정을 받은 날에 대해 지급되므로 도중에 취업하면 남은 일수는 받지 못합니다. 이직일 당시 만 50세 이상이거나 장애인(장애인고용촉진 및 직업재활법상 장애인)이면 1년 이상 구간부터 30일 많습니다. 피보험기간은 이직일 이전 3년 이내 전 직장 기간을 합산하되, 그 전 직장에서 구직급여를 받은 기간은 뺍니다(§50④).</p>';
+    html += '</div>';
+
+    // ---------- ④ 수급자격 체크
+    html += '<div class="card"><h2 class="h">④ 수급자격 체크 — 고용보험법 §40</h2><table class="tbl">';
+    el.items.forEach(function (it) {
+      html += row(it.label + '<span class="sm">' + it.detail + '</span>', stateHtml(it.state));
+    });
+    html += '</table>';
+    html += '<div class="plan"><div class="big">' + el.summary + '</div><p>' + el.summaryDetail + '</p></div>';
+    html += '<p class="note">정당한 이직 사유(고용보험법 시행규칙 별표 2) — 1년 내 2개월 이상 근로조건 저하·임금체불·최저임금 미달·연장근로 제한 위반·휴업으로 평균임금의 70% 미만 지급, 차별대우, 성희롱·성폭력, 직장 내 괴롭힘, 도산·폐업·대량 감원, 사업주 권고·희망퇴직, 통근 3시간 이상, 가족 간호 휴가·휴직 불허, 중대재해 시정명령 미이행, 질병·부상으로 업무 수행 곤란, 임신·출산·8세 이하 자녀 육아 휴가·휴직 불허, 법령 개정으로 위법 영업, 정년·계약기간 만료, 그 밖에 통상의 다른 근로자도 이직했을 정도의 사정. 형법 위반 금고 이상·횡령·무단결근 등 중대한 귀책사유 해고는 수급자격이 제한됩니다.</p>';
+    html += '</div>';
+
+    // ---------- ⑤ 조기재취업수당
+    html += '<div class="card"><h2 class="h">⑤ 조기재취업수당 시뮬레이션 — 고용보험법 §64 · 시행령 §84~§86</h2>';
+    html += '<table class="tbl">';
+    html += row('소정급여일수', tv.days + '일');
+    html += row('재취업 전 이미 받은 일수', ea.used + '일');
+    html += row('재취업일 전날 기준 잔여 소정급여일수', ea.remaining + '일 (' + UB.fmtPct(ea.ratio * 100, 1) + ')');
+    html += row('1/2 요건 <span class="sm">' + ea.minRemain + '일 이상 남아야 함 · 받은 일수 ' + ea.maxUsed + '일까지</span>', ea.halfOk ? '<span class="ok">충족</span>' : '<span class="no">미달</span>');
+    html += row('실업 신고일부터 14일 지난 뒤 재취업', ea.afterOk ? '<span class="ok">충족</span>' : '<span class="no">미달</span>');
+    html += row('12개월 이상 계속 고용(또는 사업 영위)', ea.keepOk ? '<span class="ok">충족</span>' : '<span class="no">미달</span>');
+    html += row('지급 제외 사유 없음 <span class="sm">전 직장 재고용·채용 약속·공무원·2년 내 수령 등</span>', ea.excludedOk ? '<span class="ok">충족</span>' : '<span class="no">미달</span>');
+    html += row('새 직장 월 급여 574만 원 미만', ea.wageOk ? ('<span class="ok">충족</span>' + (ea.wage > 0 ? ' (' + UB.won(ea.wage) + ')' : '')) : '<span class="no">미달</span> (' + UB.won(ea.wage) + ')');
+    html += '<tr class="sum"><th>조기재취업수당 <span class="sm">잔여 ' + ea.remaining + '일 × ' + UB.won(d.benefit) + ' × 1/2</span></th><td>' + (ea.eligible ? UB.won(ea.amount) : '0원') + '</td></tr>';
+    html += row('계속 수급하면 받는 남은 구직급여', UB.won(ea.remainBenefit));
+    html += row('차이 <span class="sm">재직 12개월 조건 · 잔여의 절반</span>', UB.won(ea.diff));
+    html += '</table>';
+    if (ea.eligible) {
+      html += '<div class="plan"><div class="big">조기재취업수당 ' + UB.won(ea.amount) + ' — 잔여 ' + ea.remaining + '일의 절반</div>';
+      html += '<p>재취업 후 12개월 이상 계속 고용(또는 사업 영위)을 채우면, 재취업일부터 12개월이 지난 뒤 청구서를 내어 받습니다(시행령 §86②). 계속 구직급여를 받으면 ' + mw(ea.remainBenefit) + '이지만, 일찍 재취업해 남은 일수의 절반(' + mw(ea.amount) + ')을 정산받는 셈입니다.</p></div>';
+    } else {
+      html += '<div class="plan"><div class="big">조기재취업수당 대상 아님</div>';
+      html += '<p>사유: ' + ea.reasons.join(' · ') + '. 소정급여일수 ' + tv.days + '일 기준으로는 잔여 ' + ea.minRemain + '일 이상이어야 하고(재취업 전 ' + ea.maxUsed + '일까지 수령), 실업 신고일부터 14일이 지난 뒤 재취업해 12개월 이상 계속 고용되어야 합니다.</p></div>';
+    }
+    html += '<p class="note">경계값 — 소정급여일수 ' + tv.days + '일이면 잔여 ' + ea.minRemain + '일(1/2) 이상이어야 합니다. 받은 일수 ' + ea.maxUsed + '일까지는 대상, ' + (ea.maxUsed + 1) + '일부터는 대상이 아닙니다. '
+      + '2024.1.1. 이후 수급자격 신청자부터 대기기간 7일이 아니라 실업 신고일부터 14일이 지난 뒤 재취업해야 합니다(시행령 §84①). '
+      + '이직일 당시 65세 이상(65세 전부터 피보험자격 유지)은 6개월 이상 고용·사업으로 인정되면 지급하고, 재취업 직후 청구할 수 있습니다(§86② 단서). '
+      + '자영업·프리랜서는 구직급여 수급 중 그 사업의 준비활동으로 실업인정을 1회 이상 받은 뒤 시작해야 하며, 자영업자·예술인·노무제공자로 수급자격을 인정받은 사람은 조기재취업수당 대상이 아닙니다.</p>';
+    html += '<p class="note">지급 제외 기준 월 임금 5,740,000원은 고용노동부 고시 제2024-60호(2025.1.1.~2027.12.31.)입니다. 2026.9.1. 제도개편 방안은 이 기준을 월 300만 원으로 낮추는 안을 발표했지만 하위법령 개정 전입니다. 2년 이내 조기재취업수당을 받은 사실이 있으면 다시 받을 수 없습니다(시행령 §84②).</p>';
+    html += '</div>';
+
+    // ---------- 확인할 점
+    if (a.warnings.length) {
+      html += '<div class="card"><h2 class="h">확인할 점</h2><div class="warns"><ul>';
+      a.warnings.forEach(function (x) {
+        html += '<li class="' + (x.level === 'info' ? '' : x.level) + '">' + x.text + '</li>';
+      });
+      html += '</ul></div></div>';
+    }
+
+    out.innerHTML = html;
+    out.hidden = false;
+  }
+
+  var timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(render, 160); }
+  ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, schedule); });
+
+  var chipMap = {
+    salary3m: 'salary3m', leave: 'leaveDate', hours: 'hours', age: 'age', insured: 'insured',
+    insureddays: 'insuredDays', base: 'basePeriod', sep: 'separation', used: 'usedDays',
+    after14: 'after14', keep12: 'keep12', excluded: 'excluded', newage: 'newWage'
+  };
+  var readIds = ['salary3m', 'leaveDate', 'insuredDays', 'usedDays', 'newWage'];
+  function refreshReads() {
+    readIds.forEach(function (id) {
+      var el = $(id);
+      if (el) el.dispatchEvent(new Event('input'));
+    });
+  }
+  function setChips(boxId) {
+    var box = $(boxId);
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var hit = false;
+      for (var k in chipMap) {
+        var v = t.getAttribute('data-' + k);
+        if (v !== null) { hit = true; $(chipMap[k]).value = v; }
+      }
+      if (!hit) return;
+      Array.prototype.forEach.call(box.children, function (b) {
+        b.setAttribute('aria-pressed', b === t ? 'true' : 'false');
+      });
+      refreshReads();
+      render();
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  setChips('chipsPreset');
+
+  $('go').addEventListener('click', function () {
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('demo').addEventListener('click', function () {
+    $('salary3m').value = '12000000'; $('leaveDate').value = '2026-11-30'; $('hours').value = '8';
+    $('age').value = 'under50'; $('insured').value = '1to3';
+    $('insuredDays').value = '365'; $('basePeriod').value = '18'; $('separation').value = 'involuntary';
+    $('usedDays').value = '60'; $('after14').value = 'yes'; $('keep12').value = 'yes';
+    $('excluded').value = 'none'; $('newWage').value = '0';
+    refreshReads();
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  (function init() {
+    refreshReads();
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
