@@ -310,9 +310,12 @@
     } else if (!ok180 && sepState === 'no') {
       summary = '수급 곤란';
       summaryDetail = '피보험단위기간 180일 미달이고 단순 자진퇴사라 수급자격이 제한됩니다.';
-    } else {
+    } else if (!ok180) {
       summary = '수급 곤란';
       summaryDetail = '피보험단위기간이 180일 미달(입력 ' + group(days) + '일)이라 수급 요건을 갖추지 못합니다.';
+    } else {
+      summary = '수급 곤란';
+      summaryDetail = '단순 자진퇴사는 원칙적으로 수급자격이 제한됩니다(고용보험법 §58). 시행규칙 별표 2의 정당한 이직 사유(임금체불·직장 내 괴롭힘 등)에 해당하면 인정됩니다.';
     }
 
     return {
