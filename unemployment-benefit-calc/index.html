@@ -584,6 +584,8 @@ details.faq p b{color:var(--ac)}
     $('insuredDays').value = '365'; $('basePeriod').value = '18'; $('separation').value = 'involuntary';
     $('usedDays').value = '60'; $('after14').value = 'yes'; $('keep12').value = 'yes';
     $('excluded').value = 'none'; $('newWage').value = '0';
+    var box = $('chipsPreset');
+    if (box) Array.prototype.forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', 'false'); });
     refreshReads();
     render();
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
