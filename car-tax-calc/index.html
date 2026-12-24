@@ -439,7 +439,7 @@ details.faq p b{color:var(--ac)}
 
     html += '<div class="plan"><div class="big">' + (a.isSmall
       ? '1월 연납 ' + CT.won(jan.total) + ' — 정기분(6월 일괄) ' + CT.won(reg.total) + '보다 ' + CT.won(jan.saving) + ' 덜 냄'
-      : '1월 연납 ' + CT.won(jan.total) + ' — 정기분 ' + CT.won(reg.total) + '보다 ' + CT.won(jan.saving) + ' 덜 냄 (' + CT.fmtPct2(jan.savingPct) + ')') + '</div>';
+      : '1월 연납 ' + CT.won(jan.total) + ' — 정기분 ' + CT.won(reg.total) + '보다 ' + CT.won(jan.saving) + ' 덜 냄 (연세액 대비 ' + CT.fmtPct2(jan.ratePct) + ' 공제)') + '</div>';
     if (a.isSmall) {
       html += '<p>연세액 10만 원 이하라 6월 일괄 고지 때 제2기분 세액의 5%(' + CT.won(reg.deduction) + ')가 이미 자동 공제됩니다. 1월 연납 공제 ' + CT.won(jan.deduction) + '은 그보다 커서 ' + CT.won(jan.saving) + '을 더 아낍니다. 1·3월에만 연납 신청을 받습니다.</p></div>';
     } else {
