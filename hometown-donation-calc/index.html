@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>고향사랑기부금 계산기 2026·2027｜세액공제·답례품 30%·실부담 (지방우대권역 3·4권역)</title>
+<meta name="description" content="기부 금액과 연도·권역만 넣으면 고향사랑기부금 세액공제(2026년 10만 원까지 전액·10만~20만 원 44%·20만 원 초과 16.5%, 2027년 1월 1일부터 1·2권역 44%/16.5%·3·4권역 55%·4권역 20만 원 초과 27.5%), 개인지방소득세 10% 포함 여부, 답례품 30% 한도, 실부담액과 순이익, 결정세액 한도까지 계산합니다.">
+<meta name="theme-color" content="#1d4d38">
+<link rel="canonical" href="https://prettyryongdew-byte.github.io/hometown-donation-calc/">
+<style>
+:root{
+  --bg:#fbfaf6; --panel:#ffffff; --soft:#f5f3ed; --line:#e6e2d8;
+  --tx:#16302a; --mu:#6b7787; --ac:#1d4d38; --ac2:#2f7a55; --ac-soft:#e8f1eb;
+  --warn:#8a4b00; --warn-soft:#fdf5e6; --bad:#a3312c; --bad-soft:#fdecea;
+  --ok:#155e3d; --ok-soft:#eaf4ee; --gold:#a8853f; --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font:16px/1.62 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  padding:0 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+.top{text-align:center;margin-bottom:22px}
+.badge{display:inline-block;background:var(--ac-soft);color:var(--ac2);font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 11px;border-radius:999px}
+h1{font-size:23px;line-height:1.35;margin:12px 0 8px;letter-spacing:-.02em}
+.sub{margin:0;color:var(--mu);font-size:14px}
+.meta{margin:14px 0 0;font-size:12px;color:var(--mu);line-height:1.7}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:15px;font-weight:800;color:var(--ac)}
+.step i{width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-style:normal;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.steplead{margin:0 0 14px 30px;font-size:12px;color:var(--mu);line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.lab{font-size:13px;font-weight:700;color:#25384f}
+.hint{font-size:11.5px;color:var(--mu);font-weight:500;line-height:1.55;display:block}
+input.money,select.sel,input.date{
+  width:100%;height:46px;padding:0 12px;border:1.4px solid #d9d4c8;border-radius:10px;
+  background:#fff;color:var(--tx);font:inherit;font-size:16px;font-weight:600;
+}
+input.money{text-align:right;font-variant-numeric:tabular-nums}
+select.sel,input.date{font-size:15px;padding:0 8px}
+input:focus,select:focus{outline:none;border-color:var(--ac2);box-shadow:0 0 0 3px rgba(47,122,85,.14)}
+.read{font-size:11.5px;color:var(--ac2);font-weight:700;min-height:15px;text-align:right}
+.check{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.4px solid #d9d4c8;border-radius:10px;background:#fff}
+.check input{width:18px;height:18px;margin:2px 0 0;flex:0 0 auto;accent-color:var(--ac2)}
+.check label{font-size:13.5px;font-weight:700;color:#25384f;cursor:pointer}
+.check .hint{font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{border:1.2px solid var(--line);background:#fff;color:#35506e;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed="true"]{border-color:var(--ac2);background:var(--ac-soft);color:var(--ac2)}
+.btn{width:100%;height:54px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;
+  font-size:17px;font-weight:800;cursor:pointer;margin:4px 0 10px;box-shadow:0 8px 18px -12px rgba(29,77,56,.75)}
+.btn:hover{background:#143525}
+.btn.ghost{background:#fff;color:var(--ac2);border:1.4px solid var(--line);box-shadow:none;height:46px;font-size:14px}
+.btn.ghost:hover{background:var(--soft)}
+.err{background:var(--bad-soft);border:1px solid #f2cdc9;color:#7a2a25;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.err ul{margin:6px 0 0;padding-left:18px}
+#out[hidden]{display:none}
+.verdict{border-radius:var(--r);padding:18px;margin-bottom:14px;border:1px solid #d7e3da;background:var(--ok-soft)}
+.verdict.alt{border-color:#e6dfc8;background:var(--warn-soft)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,.08);color:var(--ok)}
+.verdict.alt .pill{color:var(--warn)}
+.amt{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.amt small{display:block;font-size:12.5px;font-weight:700;color:var(--mu);margin-top:4px;line-height:1.55}
+.vline{margin:0;font-size:13.5px;color:#3d5169;line-height:1.68}
+.vline b{color:var(--ac)}
+.vline + .vline{margin-top:4px}
+h2.h{font-size:15px;margin:20px 0 10px;color:var(--ac);letter-spacing:-.01em}
+h2.h:first-child{margin-top:0}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 2px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:600;color:#3d5169}
+.tbl td{text-align:right;font-weight:700;white-space:nowrap}
+.tbl tr:last-child th,.tbl tr:last-child td{border-bottom:0}
+.tbl tr.sum th,.tbl tr.sum td{font-weight:800;color:var(--ac);border-top:1.4px solid #cfd9d2;border-bottom:0;padding-top:11px}
+.tbl tr.cur th,.tbl tr.cur td{background:#f2f8f4}
+.tbl .sm{display:block;font-size:11px;font-weight:500;color:var(--mu);white-space:normal}
+.tbl .ok{color:var(--ok)}
+.tbl .no{color:var(--bad)}
+.tbl .mid{color:var(--warn)}
+.tbl.compact th,.tbl.compact td{padding:7px 2px;font-size:12.5px}
+.tbl.compact td{white-space:normal}
+.split{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.split>div{flex:1 1 210px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.split .h{font-size:12.5px;font-weight:800;color:var(--ac2);margin-bottom:6px}
+.split .l{font-size:12.5px;color:#3d5169;display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.split .l b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:var(--soft);margin-top:10px}
+.plan .big{font-size:14px;font-weight:800;color:var(--ac)}
+.plan p{margin:6px 0 0;font-size:12.5px;color:#3d5169;line-height:1.65}
+.note{font-size:12px;color:var(--mu);line-height:1.65;margin:10px 0 0}
+.warns{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.warns ul{margin:0;padding-left:18px}
+.warns li{font-size:12.5px;color:#3d5169;line-height:1.65;margin-bottom:7px}
+.warns li:last-child{margin-bottom:0}
+.warns li.bad{color:#7a2a25}
+.warns li.warn{color:#6d3d00}
+.warns li.ok{color:#155e3d}
+.foot{margin-top:22px;font-size:11.5px;color:var(--mu);line-height:1.75;border-top:1px dashed var(--line);padding-top:14px}
+.foot b{color:#3d5169}
+.foot a{color:var(--ac2)}
+.cta{display:block;text-decoration:none;color:inherit;border:1px solid #d7e3da;background:var(--ac-soft);border-radius:12px;padding:14px 16px;margin-top:14px}
+.cta .t{font-size:13.5px;font-weight:800;color:var(--ac)}
+.cta .d{font-size:12px;color:#3d5169;margin-top:3px}
+.cta+.cta{margin-top:8px}
+details.faq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft);margin-top:12px}
+details.faq summary{font-size:13px;font-weight:800;color:var(--ac2);cursor:pointer;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary:before{content:'＋ ';font-weight:800}
+details.faq[open] summary:before{content:'－ '}
+details.faq p{margin:8px 0 0;font-size:12.5px;color:#3d5169;line-height:1.7}
+details.faq p b{color:var(--ac)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"고향사랑기부금은 얼마까지 세금에서 돌려받나요?","acceptedAnswer":{"@type":"Answer","text":"2026년에 기부한 금액은 전 지역 공제율이 같습니다. 10만 원까지는 기부액 전액(소득세 90,909원 + 개인지방소득세 9,091원), 10만 원 초과 20만 원 이하 부분은 44%, 20만 원 초과 2,000만 원 이하 부분은 16.5%를 세액공제 받습니다(지방소득세 포함, 특별재난지역 20만 원 초과분은 33%). 2027년 1월 1일 이후 기부분부터는 지방우대권역에 따라 1·2권역은 종전과 같고, 3·4권역은 10만~20만 원 구간이 50%(지방세 포함 55%), 4권역은 20만 원 초과분도 25%(27.5%)가 됩니다. 55%·27.5%는 개인지방소득세 10% 공제 조항(지방세특례제한법 제167조의2)의 적용기한 연장이 전제입니다."}},
+{"@type":"Question","name":"2027년에 어느 지자체가 3·4권역인가요?","acceptedAnswer":{"@type":"Answer","text":"세액공제에 적용할 지방우대권역은 조세특례제한법 시행령으로 정하는데 2026년 12월 25일 기준 공포되지 않았습니다. 참고로 행정안전부 고시 제2026-66호 지방우대지수 별표(2026-11-03 시행)는 전국 229개 시·군·구를 1권역 58곳, 2권역 55곳, 3권역 55곳, 4권역 61곳으로 나눴습니다. 이 별표대로면 부산은 16개 구·군 중 11곳이 1권역, 서구·동구·영도구·금정구·기장군 5곳이 2권역이고 3·4권역은 없으며, 경남은 진주·사천·김해·거제·양산·창원 6곳이 3권역, 나머지 12개 시·군이 4권역입니다. 시행령이 공포되면 다시 확인해야 합니다."}},
+{"@type":"Question","name":"10만 원을 기부하면 13만 원을 돌려받나요?","acceptedAnswer":{"@type":"Answer","text":"2026년에 10만 원을 기부하면 세액공제 10만 원(소득세 90,909원 + 지방소득세 9,091원)에 답례품 최대 3만 원(기부금의 30% 한도)을 더해 13만 원 상당이 됩니다. 다만 답례품은 기부한 지역에서만 쓸 수 있는 기부 포인트(유효기간 5년)이고, 세액공제는 해당 과세기간의 종합소득산출세액을 한도로 해서 낼 세금이 공제액보다 적으면 초과분이 사라지며 이월되지 않습니다."}},
+{"@type":"Question","name":"12월 31일 밤 11시 50분에 결제해도 2026년 공제를 받나요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 고향사랑e음 온라인 기부는 매일 01시부터 23시 30분까지만 결제할 수 있고 23시 30분부터 다음 날 01시까지는 점검 시간입니다. 2026년 귀속은 2026년 12월 31일 23시 30분까지 결제를 마쳐야 하며, 신청만 하고 전자납부번호를 받은 뒤 결제하지 않으면 그날 24시에 신청이 삭제되고 연간 한도도 되돌아옵니다. 12월 30일까지 낮 시간에 결제하는 편이 안전합니다."}},
+{"@type":"Question","name":"여러 지자체에 나눠 기부하면 어떻게 계산하나요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 22일 공포된 조세특례제한법 제58조 제4항에 따라 한 과세연도에 둘 이상의 지방자치단체에 기부하면 그해 기부금 합계액을 기준으로 공제액을 계산합니다. 지자체마다 10만 원 전액 공제 구간이 반복되지는 않습니다. 세액공제는 기부자 본인에게만 적용되므로 부부가 각자 10만 원씩 기부하면 두 사람 모두 전액 공제 구간을 채울 수 있습니다."}}
+]}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge">2026-12-26 기준 · 2026년 귀속은 12월 31일 23:30 결제 마감 · 2027년 1월 1일부터 지방우대권역별 공제율</span>
+    <h1>고향사랑기부금 계산기<br>세액공제 · 답례품 30% · 실부담 (2026·2027)</h1>
+    <p class="sub">기부 금액과 연도·권역만 고르면 소득세 세액공제(110분의 100 · 40% · 50% · 15% · 25% · 특별재난지역 30%)와 개인지방소득세 10%, 답례품 30% 한도, 실부담액과 순이익, 결정세액 한도까지 바로 나옵니다.</p>
+    <p class="meta">조세특례제한법 §58(법률 제22152호, 2026-12-22 공포, 2027-01-01 시행)·부칙 §51 · 지방세특례제한법 §167조의2 · 고향사랑 기부금에 관한 법률 §4①·§8③·§9① · 시행령 §53조의2<br>기준일 2026-12-26 04:00</p>
+  </header>
+
+  <form id="f" autocomplete="off" novalidate>
+
+    <section class="card">
+      <h2 class="step"><i>1</i>기부 정보 — 금액 · 연도·권역 · 특례</h2>
+      <p class="steplead">2026년 기부는 전 지역 공제율이 같고, 2027년 1월 1일 이후 기부분부터는 기부받는 지역의 지방우대권역에 따라 10만 원을 넘는 금액의 공제율이 달라집니다.</p>
+      <div class="grid">
+        <div class="field">
+          <label class="lab" for="amount">기부 금액 (원)</label>
+          <input class="money" id="amount" inputmode="numeric" value="200000" placeholder="200000">
+          <div class="read" id="amountRead"></div>
+          <span class="hint">1인 연간 2,000만 원까지(고향사랑 기부금에 관한 법률 §8③). 주민등록상 주소지의 시·도와 시·군·구에는 기부할 수 없습니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="option">연도 · 권역</label>
+          <select class="sel" id="option">
+            <option value="y2026" selected>2026년 기부 (전 지역 동일)</option>
+            <option value="y2027_12">2027년 일반 (1·2권역 등)</option>
+            <option value="y2027_3">2027년 3권역 등</option>
+            <option value="y2027_4">2027년 4권역 등</option>
+          </select>
+          <div class="read" id="optionRead"></div>
+          <span class="hint">2027년 권역은 조세특례제한법 시행령으로 정하는데 2026-12-25 기준 공포 전입니다.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="localMode">개인지방소득세 10% 공제</label>
+          <select class="sel" id="localMode">
+            <option value="on" selected>연장 반영 (가정) — 소득세 공제액의 10% 추가</option>
+            <option value="off">연장 안 됨 — 소득세만</option>
+          </select>
+          <div class="read" id="localRead"></div>
+          <span class="hint">지방세특례제한법 §167조의2 적용기한은 2026-12-31까지입니다. 연장안(의안 2224184)은 12-29 본회의 예정.</span>
+        </div>
+        <div class="field">
+          <label class="lab" for="taxLimit">결정세액 (선택 · 낼 소득세)</label>
+          <input class="money" id="taxLimit" inputmode="numeric" value="" placeholder="예: 500000">
+          <div class="read" id="taxLimitRead"></div>
+          <span class="hint">세액공제는 종합소득산출세액을 한도로 합니다. 비워 두면 한도 없이 계산합니다.</span>
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <div class="check">
+          <input type="checkbox" id="disaster">
+          <label for="disaster">특별재난지역으로 선포된 지자체에 선포일부터 3개월 이내 기부 — 20만 원 초과분 30%
+            <span class="hint">조세특례제한법 §58①3호 · 시행령 §53조의2. 모든 권역에 똑같이 적용됩니다.</span>
+          </label>
+        </div>
+      </div>
+      <div class="chips" id="chipsPreset">
+        <button class="chip" type="button" data-amt="100000">10만 원</button>
+        <button class="chip" type="button" data-amt="200000">20만 원</button>
+        <button class="chip" type="button" data-amt="500000">50만 원</button>
+        <button class="chip" type="button" data-amt="1000000">100만 원</button>
+        <button class="chip" type="button" data-amt="20000000">최대 한도 2,000만 원</button>
+      </div>
+      <div class="chips" id="chipsCase">
+        <button class="chip" type="button" data-amt="200000" data-opt="y2026">2026년 20만 원</button>
+        <button class="chip" type="button" data-amt="500000" data-opt="y2027_3">2027년 3권역 50만 원</button>
+        <button class="chip" type="button" data-amt="500000" data-opt="y2027_4">2027년 4권역 50만 원</button>
+        <button class="chip" type="button" data-amt="1000000" data-opt="y2027_4">2027년 4권역 100만 원</button>
+      </div>
+    </section>
+
+    <details class="faq">
+      <summary>고향사랑기부금은 얼마까지 세금에서 돌려받나요?</summary>
+      <p>2026년에 기부한 금액은 <b>전 지역 공제율이 같습니다</b>. 10만 원까지는 기부액 전액(소득세 90,909원 + 개인지방소득세 9,091원), 10만 원 초과 20만 원 이하 부분은 <b>44%</b>, 20만 원 초과 2,000만 원 이하 부분은 <b>16.5%</b>를 세액공제 받습니다(지방소득세 포함, 특별재난지역 20만 원 초과분은 33%). 2027년 1월 1일 이후 기부분부터는 지방우대권역에 따라 1·2권역은 종전과 같고, 3·4권역은 10만~20만 원 구간이 <b>50%</b>(지방세 포함 55%), 4권역은 20만 원 초과분도 <b>25%</b>(27.5%)가 됩니다. 55%·27.5%는 개인지방소득세 10% 공제 조항(지방세특례제한법 제167조의2)의 적용기한 연장이 전제입니다.</p>
+    </details>
+    <details class="faq">
+      <summary>2027년에 어느 지자체가 3·4권역인가요?</summary>
+      <p>세액공제에 적용할 지방우대권역은 <b>조세특례제한법 시행령</b>으로 정하는데 2026년 12월 25일 기준 공포되지 않았습니다. 참고로 행정안전부 고시 제2026-66호 「지방우대지수 운영 및 관리 규정」 별표(2026-11-03 시행)는 전국 229개 시·군·구를 1권역 58곳, 2권역 55곳, 3권역 55곳, 4권역 61곳으로 나눴습니다. 이 별표대로면 <b>부산은 16개 구·군 중 11곳이 1권역, 서구·동구·영도구·금정구·기장군 5곳이 2권역</b>이고 3·4권역은 없으며, <b>경남은 진주·사천·김해·거제·양산·창원 6곳이 3권역, 나머지 12개 시·군이 4권역</b>입니다. 시행령이 공포되면 다시 확인해야 합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>10만 원을 기부하면 13만 원을 돌려받나요?</summary>
+      <p>2026년에 10만 원을 기부하면 세액공제 <b>10만 원</b>(소득세 90,909원 + 지방소득세 9,091원)에 답례품 최대 <b>3만 원</b>(기부금의 30% 한도)을 더해 13만 원 상당이 됩니다. 다만 답례품은 기부한 지역에서만 쓸 수 있는 기부 포인트(유효기간 5년)이고, 세액공제는 해당 과세기간의 <b>종합소득산출세액을 한도</b>로 해서 낼 세금이 공제액보다 적으면 초과분이 사라지며 이월되지 않습니다.</p>
+    </details>
+    <details class="faq">
+      <summary>12월 31일 밤 11시 50분에 결제해도 2026년 공제를 받나요?</summary>
+      <p>아닙니다. 고향사랑e음 온라인 기부는 매일 <b>01시부터 23시 30분</b>까지만 결제할 수 있고 23시 30분부터 다음 날 01시까지는 점검 시간입니다. 2026년 귀속은 <b>2026년 12월 31일 23시 30분까지 결제</b>를 마쳐야 하며, 신청만 하고 전자납부번호를 받은 뒤 결제하지 않으면 그날 24시에 신청이 삭제되고 연간 한도도 되돌아옵니다. 12월 30일까지 낮 시간에 결제하는 편이 안전합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>여러 지자체에 나눠 기부하면 어떻게 계산하나요?</summary>
+      <p>2026년 12월 22일 공포된 조세특례제한법 제58조 제4항에 따라 한 과세연도에 둘 이상의 지방자치단체에 기부하면 <b>그해 기부금 합계액을 기준</b>으로 공제액을 계산합니다. 지자체마다 10만 원 전액 공제 구간이 반복되지는 않습니다. 세액공제는 기부자 본인에게만 적용되므로 <b>부부가 각자 10만 원씩</b> 기부하면 두 사람 모두 전액 공제 구간을 채울 수 있습니다.</p>
+    </details>
+
+    <div class="plan">
+      <div class="big">고향사랑기부금 활용 포인트 5가지</div>
+      <p>① <b>2026년 몫은 12월 31일 23시 30분 결제 마감</b> — 10만 원 전액 공제 구간은 해마다 새로 주어지므로 그해에 쓰지 않으면 사라집니다. 연말 접속 몰림을 피해 12월 30일까지 낮에 결제하세요.<br>
+      ② <b>1·2권역(예: 부산 대부분)은 2026·2027년 공제율이 같습니다.</b> 12월에 결제해 2027년 1~2월 연말정산에 빨리 반영시키는 편이 낫습니다.<br>
+      ③ <b>3·4권역은 2027년이 유리할 수 있지만 확정 전</b>입니다. 세액공제용 권역 명단(시행령)과 지방소득세 10% 공제 연장(12-29 본회의 예정)이 공포돼야 합니다.<br>
+      ④ <b>합계액 기준</b>(§58④ 신설) — 지자체마다 10만 원 구간이 반복되지 않습니다. 부부 각자 10만 원은 각자 10만 원 구간을 채웁니다.<br>
+      ⑤ <b>답례품은 기부금의 30% 한도 기부 포인트</b>(유효기간 5년, 그 지역에서만 사용). 완료된 기부금은 단순 변심으로 취소·환불이 어렵습니다.</p>
+    </div>
+
+    <button class="btn" id="go" type="button">고향사랑기부금 계산하기</button>
+    <button class="btn ghost" id="demo" type="button">예시로 채워 보기 (2026년 · 20만 원)</button>
+  </form>
+
+  <div id="out" hidden></div>
+
+  <a class="cta" href="https://smart-money-note.tistory.com/76" target="_blank" rel="noopener">
+    <div class="t">고향사랑기부금 세액공제 12월 31일 마감…2027년 지방우대 3·4권역 50% →</div>
+    <div class="d">2026·2027년 공제율, 권역 미공포·지방세 연장 계류까지 스마트머니노트에 정리했습니다.</div>
+  </a>
+  <a class="cta" href="https://prettyryongdew-byte.github.io/yearend-dual/" target="_blank" rel="noopener">
+    <div class="t">맞벌이 연말정산 공제 배분 계산기 →</div>
+    <div class="d">부부가 기부금·의료비·카드 공제를 누구에게 넣을 때 세금이 가장 적은지 계산합니다.</div>
+  </a>
+  <a class="cta" href="https://prettyryongdew-byte.github.io/" target="_blank" rel="noopener">
+    <div class="t">다른 무료 계산기 보기 →</div>
+    <div class="d">자동차세 연납, 실업급여, 육아휴직 건강보험료, 실손 4·5세대 전환, 2027 DSR, 가족 간 차용증까지 설치 없이 바로 씁니다.</div>
+  </a>
+
+  <div class="foot">
+    <b>1차 출처</b> · <a href="https://www.law.go.kr/법령/조세특례제한법" target="_blank" rel="noopener">국가법령정보센터 조세특례제한법</a>(법률 제22152호, 2026-12-22 공포, 2027-01-01 시행) · <a href="https://www.law.go.kr/법령/지방세특례제한법" target="_blank" rel="noopener">지방세특례제한법</a> §167조의2 · <a href="https://www.law.go.kr/법령/고향사랑기부금에관한법률" target="_blank" rel="noopener">고향사랑 기부금에 관한 법률</a> · 조세특례제한법 시행령 §53조의2 · <a href="https://www.ilovegohyang.go.kr" target="_blank" rel="noopener">고향사랑e음</a> · 행정안전부 고시 제2026-66호 「지방우대지수 운영 및 관리 규정」 별표(2026-11-03 시행)<br><br>
+    <b>이 계산기가 반영한 것</b><br>
+    · 2026년 기부(조세특례제한법 §58①, 법률 제21223호 부칙 제13조로 2026-01-01 시행) — 10만 원 이하: 기부금 × 110분의 100 / 10만~20만 원: 10만 원 × 110분의 100 + (기부금 − 10만 원) × 40% / 20만 원 초과~2,000만 원: 10만 원 × 110분의 100 + 10만 원 × 40% + (기부금 − 20만 원) × 15% (특별재난지역 30%)<br>
+    · 2027년 기부(조세특례제한법 §58①, 법률 제22152호 2026-12-22 공포·2027-01-01 시행, 부칙 §51은 시행 전 기부분에 종전 규정) — 1·2권역 등: 40% / 15% · 3·4권역 등: 10만~20만 원 50% · 3권역 등: 20만 원 초과 15% · 4권역 등: 20만 원 초과 25% · 특별재난지역 20만 원 초과분 30%(모든 권역)<br>
+    · 개인지방소득세 — 소득세 세액공제액의 10%(지방세특례제한법 §167조의2①, 적용기한 2026-12-31). 2026년은 기한 내라 항상 반영, 2027년은 “연장 반영(가정) / 연장 안 됨” 토글<br>
+    · 한도 — 세액공제는 해당 과세기간의 종합소득산출세액을 한도(§58②), 초과분 이월 없음. 둘 이상 지자체 기부는 그해 합계액 기준(§58④)<br>
+    · 연간 한도 2,000만 원(고향사랑 기부금에 관한 법률 §8③) · 답례품 기부금의 30% 한도(§9①, 시행령 §5①) · 특별재난지역 선포일부터 3개월 이내(시행령 §53조의2)<br>
+    · 원 단위 — 소득세 공제액은 원 미만 버림(10만 원 → 90,909원), 지방소득세 10%를 더한 합계도 원 미만 버림(10만 원 → 100,000원, 20만 원 → 144,000원). 각각 버리면 1원 적을 수 있습니다(고향사랑e음 안내 예시는 지방소득세 9,090원).<br><br>
+    <b>반영하지 않은 것 / 확인할 것</b><br>
+    · 2027년 지방우대권역 명단 — 조세특례제한법 시행령 미공포(2026-12-25 기준). 행정안전부 고시 제2026-66호 별표는 정책 전반의 참고자료입니다.<br>
+    · 지방세특례제한법 §167조의2 적용기한 연장 — 개정안(의안 2224184)이 12-21 행정안전위원회·법제사법위원회를 통과했고 12-23 본회의 미처리, 12-29 본회의 예정(의결·공포 확인 안 됨).<br>
+    · 고향사랑 기부금에 관한 법률 개정안(의안 2223733 — 인구감소지역 주민·법인 기부, 민간 플랫폼 근거) — 12-25 기준 본회의 심의 전.<br>
+    · 개인사업자의 10만 원 초과분 필요경비 산입(§58① 단서), 지자체별 연말 추가 혜택, 사업자 종합소득세 신고 시 세율 구조, 지역별 답례품 품목<br><br>
+    입력한 값은 서버로 전송되지 않고 브라우저에만 남습니다. 참고용 계산이며 실제 공제액은 국세청 연말정산·종합소득세 신고 결과와 고향사랑e음 안내가 기준입니다. 기준일 2026-12-26.
+  </div>
+</div>
+
+<script src="engine.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var f = $('f'), out = $('out');
+
+  function readAmount() {
+    var el = $('amount'), rd = $('amountRead');
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      var n = Number(raw.replace(/[,\s원]/g, ''));
+      if (!isFinite(n)) { rd.textContent = ''; return; }
+      if (n > HD.CONST.ANNUAL_CAP) { rd.textContent = '1인 연간 한도 2,000만 원을 넘었습니다'; return; }
+      rd.textContent = HD.fmtManWon(n) + ' · 답례품 한도 30% ' + HD.fmtManWon(Math.floor(n * HD.CONST.GIFT_RATE / 100));
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readAmount();
+
+  function readOption() {
+    var el = $('option'), rd = $('optionRead');
+    if (!el || !rd) return;
+    var upd = function () {
+      var o = HD.OPTIONS[el.value] || HD.OPTIONS.y2026;
+      rd.textContent = o.deadline;
+    };
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readOption();
+
+  function readLocal() {
+    var el = $('localMode'), rd = $('localRead');
+    if (!el || !rd) return;
+    var upd = function () {
+      var o = HD.OPTIONS[$('option').value] || HD.OPTIONS.y2026;
+      if (o.localFixed) { rd.textContent = '2026년 기부 — 적용기한(2026-12-31) 안이라 항상 반영됩니다'; return; }
+      rd.textContent = el.value === 'off'
+        ? '미반영 — 적용기한 종료로 소득세만 계산'
+        : '연장 가정 — 의안 2224184(12-29 본회의 예정) 통과·공포 전제';
+    };
+    el.addEventListener('change', upd);
+    $('option').addEventListener('change', upd);
+    upd();
+  }
+  readLocal();
+
+  function readLimit() {
+    var el = $('taxLimit'), rd = $('taxLimitRead');
+    if (!el || !rd) return;
+    var upd = function () {
+      var raw = String(el.value == null ? '' : el.value).trim();
+      if (raw === '') { rd.textContent = ''; return; }
+      var n = Number(raw.replace(/[,\s원]/g, ''));
+      if (!isFinite(n) || n < 0) { rd.textContent = ''; return; }
+      rd.textContent = '결정세액 ' + HD.fmtManWon(n) + ' 기준으로 한도 적용';
+    };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+    upd();
+  }
+  readLimit();
+
+  function refreshReads() {
+    ['amount', 'taxLimit'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.dispatchEvent(new Event('input'));
+    });
+    ['option', 'localMode'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.dispatchEvent(new Event('change'));
+    });
+  }
+
+  function collect() {
+    var dis = $('disaster');
+    return {
+      amount: $('amount').value,
+      option: $('option').value,
+      localMode: $('localMode').value,
+      disaster: !!(dis && dis.checked),
+      taxLimit: $('taxLimit').value
+    };
+  }
+
+  function row(label, valueHtml, cls) {
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + label + '</th><td>' + valueHtml + '</td></tr>';
+  }
+  function sm(t) { return '<span class="sm">' + t + '</span>'; }
+
+  function render() {
+    var raw = collect();
+    var errs = HD.validate(raw);
+    var a = HD.analyze(raw);
+    var cmp = HD.compareAll(raw);
+    var html = '';
+
+    if (errs.length) {
+      html += '<div class="err"><b>입력을 확인해 주세요.</b><ul>';
+      errs.forEach(function (e) { html += '<li>' + e + '</li>'; });
+      html += '</ul></div>';
+    }
+
+    // ---------- 요약 ----------
+    var pill = a.option.short
+      + (a.localOn ? ' · 지방소득세 10% 포함' : ' · 소득세만 (지방세 미반영)')
+      + (a.disaster ? ' · 특별재난지역' : '');
+    html += '<div class="verdict' + (a.netGain < 0 ? ' alt' : '') + '">';
+    html += '<span class="pill">' + pill + '</span>';
+    if (a.outOfPocket > 0) {
+      html += '<div class="amt">실부담 ' + HD.won(a.outOfPocket) + '<small>기부 ' + HD.won(a.amount) + ' − 세액공제 ' + HD.won(a.credit) + ' − 답례품 ' + HD.won(a.gift) + '</small></div>';
+    } else {
+      html += '<div class="amt">순이익 ' + HD.signedWon(a.netGain) + '<small>기부 ' + HD.won(a.amount) + ' → 세액공제 ' + HD.won(a.credit) + ' + 답례품 ' + HD.won(a.gift) + ' = ' + HD.won(a.credit + a.gift) + '</small></div>';
+    }
+    html += '<p class="vline">실부담 <b>' + HD.won(a.outOfPocket) + '</b> · 순이익 <b>' + HD.signedWon(a.netGain) + '</b> — 세액공제 ' + HD.won(a.credit) + '(소득세 ' + HD.won(a.national) + ' + 지방소득세 ' + HD.won(a.local) + ') + 답례품 ' + HD.won(a.gift) + '(30%) − 기부금 ' + HD.won(a.amount) + '</p>';
+    html += '<p class="vline">실효 세액공제율 <b>' + HD.fmtPct2(a.effectiveRatePct) + '</b> · 답례품 포함 회수율 <b>' + HD.fmtPct2(a.recoveryRatePct) + '</b> — 답례품은 기부금의 30% 한도 기부 포인트라 그 지역에서 쓸 때만 같은 가치입니다.</p>';
+    html += '<p class="vline">' + (a.year === 2026
+      ? '2026년 귀속 — <b>2026년 12월 31일(목) 23시 30분</b>까지 고향사랑e음 결제 완료분. 2027년 1~2월 연말정산에 반영됩니다.'
+      : '2027년 귀속 — 2027년 1월 1일 01:00 이후 결제분부터. 2028년 초 연말정산(근로자)·2028년 5월 종합소득세 신고(사업자)에 반영됩니다.') + '</p>';
+    html += '</div>';
+
+    // ---------- ② 구간별 세액공제 ----------
+    html += '<div class="card"><h2 class="h">② 구간별 세액공제 계산 — 소득세 + 개인지방소득세 ' + HD.CONST.LOCAL_RATE + '%</h2><table class="tbl">';
+    html += row('기부 금액 <span class="sm">' + a.option.label + '</span>', HD.won(a.amount));
+    html += row('10만 원 이하 구간 <span class="sm">기부금 × 110분의 100 (소득세) · 대상 ' + HD.won(a.seg1) + '</span>', HD.won(a.seg1Credit));
+    html += row('10만 원 초과 20만 원 이하 <span class="sm">초과분 × ' + a.rateMid + '% · 대상 ' + HD.won(a.seg2) + '</span>', a.seg2 > 0 ? HD.won(a.seg2Credit) : '–');
+    html += row('20만 원 초과 2,000만 원 이하 <span class="sm">초과분 × ' + a.rate3 + '%' + (a.disaster ? ' (특별재난지역 30%)' : '') + ' · 대상 ' + HD.won(a.seg3) + '</span>', a.seg3 > 0 ? HD.won(a.seg3Credit) : '–');
+    if (a.capped) {
+      html += row('한도 전 소득세 세액공제', HD.won(a.nationalBeforeCap));
+      html += row('종합소득산출세액 한도 <span class="sm">결정세액 입력 ' + HD.won(a.limit) + ' · 초과분 소멸</span>', '−' + HD.won(a.extinguished));
+      html += '<tr class="sum"><th>적용 소득세 세액공제 <span class="sm">한도 적용 · 초과분은 이월되지 않음(§58②)</span></th><td>' + HD.won(a.national) + '</td></tr>';
+    } else {
+      html += '<tr class="sum"><th>소득세 세액공제 (국세) <span class="sm">조세특례제한법 §58① — 종합소득산출세액 한도</span></th><td>' + HD.won(a.national) + '</td></tr>';
+    }
+    html += row('개인지방소득세 <span class="sm">소득세 공제액의 10% · 지방세특례제한법 §167조의2①</span>', a.localOn ? HD.won(a.local) : '–' + sm(a.localForced ? '' : '지방세 연장 안 됨 — 미반영'));
+    html += '<tr class="sum"><th>세액공제 합계 <span class="sm">소득세 + 개인지방소득세 — 실효 공제율 ' + HD.fmtPct2(a.effectiveRatePct) + '</span></th><td>' + HD.won(a.credit) + '</td></tr>';
+    html += '</table>';
+    html += '<p class="note">계산식 — 소득세: 10만 원까지 기부금 × 110분의 100, 10만~20만 원 구간은 초과분 × ' + a.rateMid + '%, 20만 원 초과분은 × ' + a.rate3 + '%' + (a.disaster ? '(특별재난지역 30%)' : '') + '. 구간별 금액은 원 미만 버림으로 표시해 합계와 1~2원 차이날 수 있습니다. 개인지방소득세 10%를 더한 합계는 소득세 공제액의 1.1배를 원 미만 버림합니다(10만 원 → 100,000원, 20만 원 → 144,000원).</p>';
+    if (a.year === 2026) {
+      html += '<p class="note">2026년 기부는 적용기한(2026-12-31) 안이어서 개인지방소득세 10% 공제가 항상 반영됩니다(위 토글과 관계없음). 2026년 공제율은 전 지역 동일 — 10만~20만 원 40%, 20만 원 초과 15%(소득세 기준).</p>';
+    } else {
+      html += '<p class="note">' + (a.localOn
+        ? '지방소득세 10%는 지방세특례제한법 §167조의2 적용기한을 2029-12-31까지 늘리는 개정안(의안 2224184)이 통과·공포돼야 성립합니다 — 이 계산은 연장 가정입니다. “연장 안 됨”으로 바꾸면 소득세만 반영합니다.'
+        : '지방소득세 10% 공제를 빼고 소득세 세액공제만 계산했습니다(적용기한 2026-12-31 종료 가정). 10만 원 이하 구간도 공식이 110분의 100이라 10만 원 → 90,909원입니다.') + '</p>';
+    }
+    if (a.disaster) {
+      html += '<p class="note">특별재난지역으로 선포된 지자체에 선포일부터 3개월 이내(시행령 §53조의2) 기부 — 20만 원 초과분에 30%를 공제합니다(조특법 §58①3호).</p>';
+    }
+    html += '</div>';
+
+    // ---------- ③ 실부담·순이익 ----------
+    html += '<div class="card"><h2 class="h">③ 답례품 30% 반영 실부담 · 순이익</h2><table class="tbl">';
+    html += row('기부 금액', HD.won(a.amount));
+    html += row('세액공제 합계 <span class="sm">소득세 ' + HD.won(a.national) + ' + 지방소득세 ' + HD.won(a.local) + '</span>', '−' + HD.won(a.credit));
+    html += row('답례품 한도 <span class="sm">기부금의 ' + HD.CONST.GIFT_RATE + '% 이내 기부 포인트 · 법 §9①, 시행령 §5①</span>', '−' + HD.won(a.gift));
+    html += '<tr class="sum"><th>실부담액 <span class="sm">기부금 − 세액공제 − 답례품</span></th><td>' + HD.won(a.outOfPocket) + '</td></tr>';
+    html += row('순이익 <span class="sm">세액공제 + 답례품 − 기부금</span>', HD.signedWon(a.netGain), a.netGain >= 0 ? 'ok' : '');
+    html += row('실효 세액공제율 <span class="sm">세액공제 ÷ 기부금</span>', HD.fmtPct2(a.effectiveRatePct));
+    html += row('회수율 (답례품 포함) <span class="sm">(세액공제 + 답례품) ÷ 기부금</span>', HD.fmtPct2(a.recoveryRatePct));
+    html += '</table>';
+    if (a.netGain >= 0) {
+      html += '<div class="plan"><div class="big">기부 ' + HD.won(a.amount) + ' → 세액공제 ' + HD.won(a.credit) + ' + 답례품 ' + HD.won(a.gift) + ' = ' + HD.won(a.credit + a.gift) + ' — 순이익 ' + HD.signedWon(a.netGain) + '</div>';
+      html += '<p>10만~20만 원 구간의 세액공제율이 높아 이 구간까지는 답례품을 더하면 기부금보다 돌려받는 가치가 큽니다. 다만 답례품은 그 지역에서만 쓰는 기부 포인트이고, 세액공제는 종합소득산출세액 한도라 낼 세금이 적으면 공제액이 줄어듭니다.</p></div>';
+    } else {
+      html += '<div class="plan"><div class="big">기부 ' + HD.won(a.amount) + ' → 세액공제 ' + HD.won(a.credit) + ' + 답례품 ' + HD.won(a.gift) + ' = ' + HD.won(a.credit + a.gift) + ' — 실부담 ' + HD.won(a.outOfPocket) + '</div>';
+      html += '<p>기부금의 ' + HD.fmtPct2(a.effectiveRatePct) + '를 세금에서 돌려받고, 답례품 ' + HD.won(a.gift) + '(기부금의 30% 한도)을 더하면 기부금의 ' + HD.fmtPct2(a.recoveryRatePct) + '를 회수하는 셈입니다. 나머지는 기부한 지역에 기부한 것이 됩니다.</p></div>';
+    }
+    html += '<p class="note">“실부담 −” 또는 “순이익 +”는 세액공제와 답례품 액면가가 기부금보다 크다는 뜻입니다. 답례품은 기부 포인트(유효기간 5년, 기부한 지역에서만 사용)라 현금처럼 쓰지 못하면 실부담은 그만큼 늘어납니다. 지자체별 연말 추가 혜택은 조건이 달라 반영하지 않았습니다.</p>';
+    html += '</div>';
+
+    // ---------- ④ 2026 vs 2027 비교 ----------
+    html += '<div class="card"><h2 class="h">④ 2026년 vs 2027년 · 권역별 세액공제 비교 — 같은 금액 ' + HD.won(a.amount) + '</h2>';
+    html += '<table class="tbl compact">';
+    html += '<tr><th>기부 시점 · 지역</th><td>소득세</td><td>지방소득세</td><td>합계</td><td>2026년 대비</td></tr>';
+    for (var i = 0; i < cmp.length; i++) {
+      var r = cmp[i];
+      var curOn = (r.key === a.optionKey && a.localOn);
+      if (r.key === 'y2026') {
+        html += '<tr class="' + (curOn ? 'cur' : '') + '"><th>' + r.short + (curOn ? ' <span class="ok">현재</span>' : '') + sm('10만~20만 40% · 20만 초과 15% · 지방세 포함 44% · 16.5%') + '</th><td>' + HD.won(r.on.national) + '</td><td>' + HD.won(r.on.local) + '</td><td>' + HD.won(r.on.credit) + '</td><td>기준</td></tr>';
+        continue;
+      }
+      html += '<tr class="' + (curOn ? 'cur' : '') + '"><th>' + r.short + ' — 지방소득세 연장 반영(가정)' + (curOn ? ' <span class="ok">현재</span>' : '') + sm('소득세 기준 10만~20만 ' + HD.OPTIONS[r.key].mid + '% · 20만 초과 ' + HD.OPTIONS[r.key].high + '% → 지방세 포함 ' + HD.fmtPct(HD.OPTIONS[r.key].mid * 1.1, 1) + ' · ' + HD.fmtPct(HD.OPTIONS[r.key].high * 1.1, 1)) + '</th><td>' + HD.won(r.on.national) + '</td><td>' + HD.won(r.on.local) + '</td><td>' + HD.won(r.on.credit) + '</td><td class="' + (r.deltaOn > 0 ? 'ok' : (r.deltaOn < 0 ? 'no' : '')) + '">' + (r.deltaOn === 0 ? '같음' : HD.signedWon(r.deltaOn)) + '</td></tr>';
+      var curOff = (r.key === a.optionKey && !a.localOn);
+      html += '<tr class="' + (curOff ? 'cur' : '') + '"><th>' + r.short + ' — 연장 안 됨(소득세만)' + (curOff ? ' <span class="ok">현재</span>' : '') + sm('지방소득세 0 — 적용기한 2026-12-31 종료 가정') + '</th><td>' + HD.won(r.off.national) + '</td><td>' + HD.won(r.off.local) + '</td><td>' + HD.won(r.off.credit) + '</td><td class="' + (r.deltaOff > 0 ? 'ok' : (r.deltaOff < 0 ? 'no' : '')) + '">' + (r.deltaOff === 0 ? '같음' : HD.signedWon(r.deltaOff)) + '</td></tr>';
+    }
+    html += '</table>';
+    html += '<p class="note">2026년 기부는 전 지역 공제율이 같고 적용기한(2026-12-31) 안이라 지방소득세 10%가 자동 반영됩니다. 2027년 행의 “연장 반영(가정)”은 지방세특례제한법 §167조의2 적용기한 연장안(의안 2224184, 12-29 본회의 예정)이 통과·공포된 전제입니다. 권역별 공제율은 조세특례제한법 §58①(법률 제22152호, 2027-01-01 시행)이며, 어느 지자체가 어느 권역인지는 시행령이 정합니다(미공포).</p>';
+    html += '</div>';
+
+    // ---------- ⑤ 확인할 점 ----------
+    if (a.warnings.length) {
+      html += '<div class="card"><h2 class="h">⑤ 확인할 점</h2><div class="warns"><ul>';
+      a.warnings.forEach(function (x) {
+        html += '<li class="' + (x.level === 'info' ? '' : x.level) + '">' + x.text + '</li>';
+      });
+      html += '</ul></div></div>';
+    }
+
+    out.innerHTML = html;
+    out.hidden = false;
+  }
+
+  var timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(render, 160); }
+  ['input', 'change'].forEach(function (ev) { f.addEventListener(ev, schedule); });
+
+  function refreshAll() {
+    refreshReads();
+    render();
+  }
+
+  function clearPressed(boxId) {
+    var box = $(boxId);
+    if (!box) return;
+    Array.prototype.forEach.call(box.children, function (b) { b.setAttribute('aria-pressed', 'false'); });
+  }
+
+  function setChips(boxId, withOption) {
+    var box = $(boxId);
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var amt = t.getAttribute('data-amt');
+      var opt = t.getAttribute('data-opt');
+      if (amt === null && opt === null) return;
+      if (amt !== null) $('amount').value = amt;
+      if (withOption && opt !== null && HD.OPTIONS[opt]) $('option').value = opt;
+      Array.prototype.forEach.call(box.children, function (b) {
+        b.setAttribute('aria-pressed', b === t ? 'true' : 'false');
+      });
+      refreshReads();
+      render();
+      out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  setChips('chipsPreset', false);
+  setChips('chipsCase', true);
+
+  $('go').addEventListener('click', function () {
+    render();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('demo').addEventListener('click', function () {
+    $('amount').value = '200000'; $('option').value = 'y2026'; $('localMode').value = 'on';
+    var d = $('disaster'); if (d) d.checked = false;
+    $('taxLimit').value = '';
+    clearPressed('chipsPreset'); clearPressed('chipsCase');
+    refreshAll();
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  (function init() {
+    refreshAll();
+  })();
+})();
+</script>
+</body>
+</html>
