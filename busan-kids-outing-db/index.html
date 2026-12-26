@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>부산·경남 아기랑 나들이 비교 DB | 두 돌 쌍둥이 다녀온 곳·무료 실내·체험·숙소 한눈에</title>
+<meta name="description" content="부산·경남 아기랑 나들이 비교 DB — 두 돌 쌍둥이와 다녀온 곳, 마스터북 27곳, 나만의_DB 42곳을 한 장에. 지역·유료/무료·유모차·주차·반려견·실후기 필터와 카드/비교 표 전환, 지도·스마트케이맘 후기·제휴 예매 링크.">
+<meta name="theme-color" content="#0f5c5c">
+<meta property="og:title" content="부산·경남 아기랑 나들이 비교 DB">
+<meta property="og:description" content="총 107곳 · 실후기 · 무료 실내 · 유료 체험·숙소를 조건으로 골라 보는 모바일 나들이 비교 페이지.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗺️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="affiliate-config.js"></script>
+</head>
+<body>
+
+<!-- 공정위 표시광고법상 경제적 이해관계 고지 — 페이지 상단 고정 -->
+<div class="ftc-banner" role="note" aria-label="제휴 링크 고지">
+  <div class="inner">
+    <span class="ico" aria-hidden="true">⚖️</span>
+    <span><b>공정위 고지</b> · 이 페이지의 일부 예매·숙소 링크는 제휴(세시간전 등) 링크로, 이용 시 일정 수수료를 제공받을 수 있습니다. 구매자가 지불하는 가격에는 영향을 주지 않습니다.</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">부산·경남 · 2026-12-27 기준 · 22~23개월 남매 쌍둥이 가족</p>
+    <h1>부산·경남 아기랑 나들이 비교 DB</h1>
+    <p class="lead">하원 후 10분 코스부터 주말 체험·전시·숙소까지, 실제로 다녀온 기록과 저장해 둔 후보만 모았습니다. 확인되지 않은 값은 <b>미확인</b>으로 두었고, 후기 버튼은 스마트케이맘에 지금 공개된 글만 연결합니다.</p>
+    <div class="kpi" id="kpi" aria-live="polite">
+      <div class="cell"><div class="num">–</div><div class="lbl">총 수록 장소</div></div>
+      <div class="cell"><div class="num">–</div><div class="lbl">실후기 있는 곳</div></div>
+      <div class="cell"><div class="num">–</div><div class="lbl">예매/제휴 연결</div></div>
+      <div class="cell"><div class="num">–</div><div class="lbl">무료 장소</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="controls" aria-label="검색과 필터">
+    <div class="search-row">
+      <input id="q" type="search" inputmode="search" placeholder="장소명·키워드 검색 (예: 피아크, 무료, 수유실)" aria-label="장소명·키워드 검색" autocomplete="off">
+      <button type="button" id="resetBtn" class="btn-reset">초기화</button>
+    </div>
+
+    <div class="chip-scroll">
+      <p class="chip-label">지역</p>
+      <div class="chips" id="regionChips" role="group" aria-label="지역 필터"></div>
+    </div>
+
+    <div class="chip-scroll">
+      <p class="chip-label">조건 (여러 개 선택 가능)</p>
+      <div class="chips" id="condChips" role="group" aria-label="조건 토글"></div>
+    </div>
+
+    <div class="toolbar">
+      <span class="count" id="count" aria-live="polite">불러오는 중…</span>
+      <div class="viewtoggle" id="viewToggle" role="group" aria-label="보기 방식">
+        <button type="button" data-view="card" aria-pressed="true">카드 보기</button>
+        <button type="button" data-view="table" aria-pressed="false">비교 표 보기</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cards" id="cards" aria-label="장소 카드 목록"></section>
+
+  <section class="table-wrap hide" id="tableWrap" aria-label="장소 비교 표">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">장소</th>
+          <th scope="col">지역</th>
+          <th scope="col">유형</th>
+          <th scope="col">요금</th>
+          <th scope="col">유모차</th>
+          <th scope="col">주차</th>
+          <th scope="col">반려견</th>
+          <th scope="col">후기 · 예매</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <p class="empty hide" id="empty">조건에 맞는 장소가 없습니다. 필터를 줄이거나 초기화를 눌러 보세요.</p>
+
+  <footer class="site">
+    <div class="foot-links">
+      <a href="https://smart-kmom.tistory.com" target="_blank" rel="noopener">스마트케이맘 블로그</a>
+      <a href="https://smart-kmom.tistory.com/58" target="_blank" rel="noopener">부산 실내 아이와 가볼만한곳 5곳</a>
+      <a href="https://smart-kmom.tistory.com/pages/Contact" target="_blank" rel="noopener">정보 정정·제휴 문의</a>
+    </div>
+    <div class="foot-disclosure">
+      <b>제휴·정보 정정 안내</b><br>
+      이 페이지의 일부 예매·숙소 링크는 제휴(세시간전 등) 링크로, 이용 시 일정 수수료를 제공받을 수 있습니다. 구매자가 지불하는 가격에는 영향을 주지 않습니다. 제휴 여부는 추천 순서와 무관합니다.
+      장소 정보가 달라졌다면 스마트케이맘 <a href="https://smart-kmom.tistory.com/pages/Contact" target="_blank" rel="noopener">Contact</a>로 알려 주세요.
+    </div>
+    <p style="margin-top:10px">
+      출처: 20개월 쌍둥이 하원 후 나들이 마스터북(27곳) · 나만의_DB 03_아이랑가볼만한곳(42곳) · 다녀온 나들이 기록 · 스마트케이맘 공개 후기 글.<br>
+      요금·운영시간·휴관일은 바뀔 수 있으니 방문 전 공식 안내를 꼭 확인하세요. 확인되지 않은 항목은 ‘미확인’으로 표시합니다. 기준일 2026-12-27.
+    </p>
+  </footer>
+</main>
+
+<noscript><p style="padding:16px">이 페이지는 검색·필터에 JavaScript를 사용합니다. 스크립트를 허용해 주세요.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
