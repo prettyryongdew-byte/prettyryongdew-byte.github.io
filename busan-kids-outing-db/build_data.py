@@ -5,8 +5,9 @@
 출처: downloads/20개월_쌍둥이_하원후_나들이_마스터북.md (27곳),
       memory/topics/family-outings/TOPIC.md (다녀온 기록·후보),
       Google Drive 나만의_DB > 03_아이랑가볼만한곳 (42곳),
-      smart-kmom.tistory.com 공개 글 (HTTP 200 확인: 58·140·143·144·145·148·150·154·174)
+      smart-kmom.tistory.com 공개 글 (HTTP 200 확인: 58·140·143·144·145·148·150·152·154·156·174·177)
 원칙: 확인되지 않은 값은 미확인/null. 가짜 후기·가격 창작 금지.
+v2.1(2026-12-28): v2_places.V21_OVERRIDES/V21_FACILITIES/V21_MARKET — 수유실·기저귀교환대(개별 확인된 곳만)·참고 시세·최신 가격.
 """
 import json, urllib.parse, os, sys
 
@@ -505,6 +506,33 @@ for p in P:
             p["reviewPending"] = False
             p["reviewStatus"] = "실후기"
 
+# ---------------------------------------------------------------
+# v2.1: 수유실·기저귀교환대(확인된 곳만)·참고 시세·필드 덮어쓰기
+for p in P:
+    p.setdefault("nursing", None)
+    p.setdefault("diaper", None)
+    p.setdefault("marketNote", None)
+
+_ids = {p["id"] for p in P}
+for _pid, ov in v2_places.V21_OVERRIDES.items():
+    assert _pid in _ids, "V21_OVERRIDES unknown id: " + _pid
+    for p in P:
+        if p["id"] == _pid:
+            for k, v in ov.items():
+                p[k] = v
+for _pid, fac in v2_places.V21_FACILITIES.items():
+    assert _pid in _ids, "V21_FACILITIES unknown id: " + _pid
+    for p in P:
+        if p["id"] == _pid:
+            for k, v in fac.items():
+                assert k in ("nursing", "diaper") and v in ("있음", "없음"), (k, v)
+                p[k] = v
+for _pid, mk in v2_places.V21_MARKET.items():
+    assert _pid in _ids, "V21_MARKET unknown id: " + _pid
+    for p in P:
+        if p["id"] == _pid:
+            p["marketNote"] = mk["marketNote"]
+
 for p in P:
     p["affiliateVerified"] = bool(p["affiliateKey"] and parse_entry(p["affiliateKey"]))
     # mapUrl: 카카오 지도 검색 링크
@@ -543,3 +571,4 @@ print("paid", Counter(str(p["isPaid"]) for p in P))
 print("review 실후기", sum(1 for p in P if p["reviewStatus"] == "실후기"), "가이드", sum(1 for p in P if p["reviewStatus"] == "가이드"))
 print("affiliate verified places", [(p["name"], p["affiliateKey"]) for p in P if p["affiliateVerified"]])
 print("stroller", Counter(p["stroller"] for p in P), "parking", Counter(p["parking"] for p in P), "pet", Counter(p["pet"] for p in P))
+print("nursing", Counter(str(p["nursing"]) for p in P), "diaper", Counter(str(p["diaper"]) for p in P), "marketNote", sum(1 for p in P if p.get("marketNote")))

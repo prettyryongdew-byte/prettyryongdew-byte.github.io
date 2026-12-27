@@ -1,4 +1,4 @@
-# 새 나들이 후기 1건 추가하기 — HOW TO ADD (v2)
+# 새 나들이 후기 1건 추가하기 — HOW TO ADD (v2.1)
 
 이 페이지(`https://prettyryongdew-byte.github.io/busan-kids-outing-db/`)에 새로 다녀온 곳을 누적하는 방법입니다.
 데이터 원천은 **`v2_places.py`** 한 파일이고, `data/places.json`은 `build_data.py`가 만들어 냅니다. (직접 JSON을 고치지 않습니다.)
@@ -26,6 +26,11 @@ dict(
 )
 ```
 
+## 1-b) v2.1 선택 필드 — `v2_places.py`의 `V21_FACILITIES` / `V21_MARKET` / `V21_OVERRIDES`
+- **수유실·기저귀교환대**: `V21_FACILITIES[id] = dict(nursing="있음"|"없음", diaper="있음"|"없음")` — 공개 후기·마스터북에서 **개별 확인된 곳만** 적고, 확인 안 된 값은 적지 않음(None=미확인 → 필터 제외). 단위 없이 "예상"으로 채우지 않는다.
+- **참고 시세**: `V21_MARKET[id] = dict(marketNote="...")` — 구글 드라이브 `가족숙소·체험 공구 시세 DB`에서 확인한 값만. 공구가인지 타채널 기준가인지 문장에 그대로 적는다.
+- **가격·메모·주소만 갱신**: `V21_OVERRIDES[id] = dict(priceNote="...", address="...")` (결론·팁은 V2 그대로).
+
 ## 2) 실방문 상세 — `v2_places.py`의 `V2`에 같은 id로 1객체 (직접 다녀옴만!)
 
 ```python
@@ -48,9 +53,11 @@ dict(
 | `conclusion` | 한 줄 결론 → places.json의 `summary` | 실방문만. 기존 `summary`는 `desc`로 자동 보존 |
 | `visitMeta` | 방문 시점·개월수 | **방문일 당시 개월수** 기준 (오늘 기준 아님) |
 | `tips` | 꿀팁 배열(3줄) | 실제 후기·방문 기록에서 확인된 내용만. 지어내기 금지 |
-| `reviewUrl` | 공개 후기 버튼 | 2026-12-27처럼 **비로그인 HTTP 200** 확인된 URL만. `None`이면 카드에 "후기 준비중" |
+| `reviewUrl` | 공개 후기 버튼 | 2026-12-28처럼 **비로그인 HTTP 200** 확인된 URL만. `None`이면 카드에 "후기 준비중" |
 | `visited` | 배지·필터 | `True` = `✓ 직접 다녀옴`, `False` = `가볼 후보` (가볼 후보는 conclusion/visitMeta/tips 비움) |
 | `reviewPending` | 후기 준비중 표시 | 예약 발행 대기 글이 있으면 `True` |
+| `nursing` / `diaper` | 수유실·기저귀교환대 | `"있음"` / `"없음"` / `null`(미확인, 필터 제외). 개별 확인된 출처가 있을 때만 |
+| `marketNote` | 🏷️ 참고 시세 | 가족숙소·체험 공구 시세 DB(2026-12-28 확인)의 확인값만 |
 
 ### 제휴·공식 링크 추가 (선택)
 `affiliate-config.js`의 해당 키에 `bookingLinks` 배열로 넣고, **실제 발급·클릭 검증된 제휴**만 `verified: true, official: false`로:
@@ -85,6 +92,7 @@ rsync -a --delete --exclude '_bench' --exclude 'shots' --exclude '__pycache__' \
 ## 4) 체크리스트
 - [ ] 방문일 당시 개월수로 `visitMeta` 적음
 - [ ] `reviewUrl`은 HTTP 200 확인 (아니면 `None` + `reviewPending: True`)
-- [ ] 미확인 시설·수치·후기 문장을 만들지 않음
+- [ ] 미확인 시설·수치·후기 문장을 만들지 않음 (수유실·기저귀교환대는 확인된 곳만, 나머지 null)
+- [ ] `marketNote`는 출처(공구가/기준가/관측 없음)를 그대로 적음
 - [ ] 제휴 링크는 상단 공정위 고지 문구가 유지되는지 확인
 - [ ] `python3 build_data.py && python3 test_ui.py` → ALL PASS

@@ -25,6 +25,8 @@
     { key: "stroller", label: "유모차 OK" },
     { key: "parking", label: "주차 무료" },
     { key: "pet", label: "반려견 OK" },
+    { key: "nursing", label: "수유실 있음" },
+    { key: "diaper", label: "기저귀교환대 있음" },
     { key: "reviewed", label: "실후기 있음" },
     { key: "fav", label: "♥ 즐겨찾기" }
   ];
@@ -84,6 +86,8 @@
       case "stroller": return p.stroller === "가능";
       case "parking": return p.parking === "무료";
       case "pet": return p.pet === "가능";
+      case "nursing": return p.nursing === "있음";
+      case "diaper": return p.diaper === "있음";
       case "reviewed": return p.reviewStatus === "실후기";
       case "fav": return isFav(p.id);
       default: return true;
@@ -106,7 +110,8 @@
       }
       if (tokens.length) {
         var hay = [p.name, p.region, p.type, p.summary, p.desc || "", p.priceNote, p.address, p.ageFit, p.source,
-          p.visitMeta || "", (p.tips || []).join(" "), p.visited ? "직접 다녀옴" : "가볼 후보"]
+          p.visitMeta || "", (p.tips || []).join(" "), p.visited ? "직접 다녀옴" : "가볼 후보",
+          p.nursing ? "수유실 " + p.nursing : "", p.diaper ? "기저귀교환대 " + p.diaper : "", p.marketNote || ""]
           .join(" ").toLowerCase();
         for (var j = 0; j < tokens.length; j++) {
           if (hay.indexOf(tokens[j]) === -1) return false;
@@ -226,9 +231,18 @@
     return b.join("");
   }
 
+  function facilityText(v) { return v || "미확인"; }
+
+  function marketNoteCard(p) {
+    if (!p.marketNote) return "";
+    return '<p class="market-note"><b>🏷️ 참고 시세</b> ' + esc(p.marketNote) +
+      ' <span class="market-src">가족숙소·체험 공구 시세 DB · 2026-12-28 확인</span></p>';
+  }
+
   function cardHtml(p) {
     var fav = isFav(p.id);
     var priceNote = p.priceNote ? '<p class="price">' + esc(p.priceNote) + '</p>' : "";
+    var marketNote = marketNoteCard(p);
     var visitLine = (p.visited && p.visitMeta) ? '<p class="visit-meta">📅 ' + esc(p.visitMeta) + '</p>' : "";
     var tipsLine = (p.visited && p.tips && p.tips.length) ? '<p class="tips-count">💡 꿀팁 ' + p.tips.length + '줄</p>' : "";
 
@@ -244,11 +258,14 @@
         '<p class="summary' + (p.visited ? " conclusion" : "") + '">' + esc(p.summary) + '</p>' +
         tipsLine +
         priceNote +
+        marketNote +
         '<ul class="meta">' +
           '<li>👶 <b>' + esc(p.ageFit || "미확인") + '</b></li>' +
           '<li>🛒 유모차 <b>' + esc(p.stroller) + '</b></li>' +
           '<li>🅿 주차 <b>' + esc(p.parking) + '</b></li>' +
           '<li>🐶 반려견 <b>' + esc(p.pet) + '</b></li>' +
+          '<li>🍼 수유실 <b>' + esc(facilityText(p.nursing)) + '</b></li>' +
+          '<li>🧷 기저귀교환대 <b>' + esc(facilityText(p.diaper)) + '</b></li>' +
         '</ul>' +
         '<div class="actions">' + actionHtml(p) + '</div>' +
         disclosureHtml(p) +
@@ -278,6 +295,7 @@
       '<td>' + esc(p.stroller) + '</td>' +
       '<td>' + esc(p.parking) + '</td>' +
       '<td>' + esc(p.pet) + '</td>' +
+      '<td class="facility">🍼 ' + esc(facilityText(p.nursing)) + '<br>🧷 ' + esc(facilityText(p.diaper)) + '</td>' +
       '<td><div class="mini">' + mini.join("") + '</div></td>' +
     '</tr>';
   }
@@ -314,10 +332,17 @@
       '<div><dt>🛒 유모차</dt><dd>' + esc(p.stroller) + '</dd></div>' +
       '<div><dt>🅿 주차</dt><dd>' + esc(p.parking) + '</dd></div>' +
       '<div><dt>🐶 반려견</dt><dd>' + esc(p.pet) + '</dd></div>' +
+      '<div><dt>🍼 수유실</dt><dd>' + esc(facilityText(p.nursing)) + '</dd></div>' +
+      '<div><dt>🧷 기저귀교환대</dt><dd>' + esc(facilityText(p.diaper)) + '</dd></div>' +
       (p.address ? '<div class="wide"><dt>📍 주소</dt><dd>' + esc(p.address) + '</dd></div>' : '') +
       '</dl>';
 
     var price = p.priceNote ? '<p class="price modal-price">' + esc(p.priceNote) + '</p>' : '';
+
+    var market = p.marketNote
+      ? '<section class="modal-section market"><h3>🏷️ 참고 시세</h3><p class="market-note">' + esc(p.marketNote) + '</p>' +
+        '<p class="market-src">출처: 가족숙소·체험 공구 시세 DB(평균 공구가 누적 · 구글 드라이브) · 2026-12-28 확인 — 공구가가 아니라 기준가·관측 기록일 수 있습니다.</p></section>'
+      : '';
 
     var links = bookingLinksOf(p);
     var booking = [];
@@ -356,6 +381,7 @@
       desc +
       meta +
       price +
+      market +
       booking +
       actions +
       disclosureHtml(p) +
