@@ -24,8 +24,8 @@ def check(cond, msg):
 by_id = {p["id"]: p for p in places}
 visited = [p for p in places if p.get("visited")]
 candidates = [p for p in places if not p.get("visited")]
-check(len(places) == 110, "총 110곳 (기존 107 + 실방문 신규 3)")
-check(len(visited) == 27, "직접 다녀옴 27곳")
+check(len(places) == 111, "총 111곳 (기존 107 + 실방문 신규 4)")
+check(len(visited) == 28, "직접 다녀옴 28곳")
 check(len(candidates) == 83, "가볼 후보 83곳")
 check(all(p.get("visitMeta") and p.get("tips") for p in visited), "직접 다녀옴 전부 visitMeta·tips 있음")
 check(all(len(p.get("tips") or []) >= 2 for p in visited), "직접 다녀옴 tips 최소 2줄")
@@ -34,10 +34,10 @@ check(all(p.get("visitMeta") is None and not p.get("tips") and p.get("reviewUrl"
       "가볼 후보는 visitMeta·tips·reviewUrl 비어 있음")
 ok_urls = {"https://smart-kmom.tistory.com/140", "https://smart-kmom.tistory.com/143", "https://smart-kmom.tistory.com/144",
            "https://smart-kmom.tistory.com/145", "https://smart-kmom.tistory.com/148", "https://smart-kmom.tistory.com/150",
-           "https://smart-kmom.tistory.com/154", "https://smart-kmom.tistory.com/174"}
+           "https://smart-kmom.tistory.com/154", "https://smart-kmom.tistory.com/174", "https://smart-kmom.tistory.com/177"}
 rev = {p["reviewUrl"] for p in places if p.get("reviewUrl")}
-check(rev == ok_urls, "reviewUrl은 HTTP 200 확인된 공개 후기 8편뿐")
-for pid in ("p-ark-fruit", "national-busan-science-museum", "haeundae-aquarium", "geumsaem-museum", "jeju-hwajowon", "jeju-dolcorisup"):
+check(rev == ok_urls, "reviewUrl은 HTTP 200 확인된 공개 후기 9편뿐")
+for pid in ("p-ark-fruit", "national-busan-science-museum", "haeundae-aquarium", "geumsaem-museum", "jeju-hwajowon", "jeju-dolcorisup", "jeonggwan-museum"):
     check(pid in by_id, "장소 존재: " + pid)
 
 # ── 2) affiliate-config 검증 ────────────────────────────────────────────────
@@ -189,16 +189,16 @@ JSON.stringify(out);
 res = dukpy.evaljs(harness + "\n" + aff_js + "\n" + app_js + "\n" + tail)
 out = json.loads(res)
 
-check("110" in out["kpi"] and "27" in out["kpi"] and "83" in out["kpi"], "KPI: 110 / 27 / 83")
-check("<b>110</b>" in out["count"], "카운트 110곳")
+check("111" in out["kpi"] and "28" in out["kpi"] and "83" in out["kpi"], "KPI: 111 / 28 / 83")
+check("<b>111</b>" in out["count"], "카운트 111곳")
 check("직접 다녀옴" in out["cards"] and "가볼 후보" in out["cards"], "카드에 직접 다녀옴·가볼 후보 배지")
 check("data-visited=\"all\"" in out["visitedToggle"] and "data-visited=\"only\"" in out["visitedToggle"], "방문 여부 토글(전체/직접 다녀옴만) 렌더")
-check(out["n_all"] == 110, "필터 없음 → 110")
-check(out["n_visited"] == 27, "직접 다녀옴만 → 27")
-check("27" in out["count_visited"] and "직접 다녀옴만" in out["count_visited"], "카운트에 직접 다녀옴만 표시")
+check(out["n_all"] == 111, "필터 없음 → 111")
+check(out["n_visited"] == 28, "직접 다녀옴만 → 28")
+check("28" in out["count_visited"] and "직접 다녀옴만" in out["count_visited"], "카운트에 직접 다녀옴만 표시")
 check("가볼 후보" not in out["cards_visited"].split('class="badge candidate"')[1] if False else out["cards_visited"].count('class="badge candidate"') == 0, "직접 다녀옴만 필터 시 가볼 후보 카드 없음")
-check(out["cards_visited"].count('class="badge visited"') == 27, "직접 다녀옴 배지 27개")
-check(out["n_visited_busan"] == 14, "부산 + 직접 다녀옴만 → 14 (실측)")
+check(out["cards_visited"].count('class="badge visited"') == 28, "직접 다녀옴 배지 28개")
+check(out["n_visited_busan"] == 15, "부산 + 직접 다녀옴만 → 15 (실측)")
 check(out["n_search"] == 2 or out["n_search"] >= 1, "검색 '피아크' → 1곳 이상")
 check(len(out["aquarium_links"]) == 2 and out["aquarium_aff"], "아쿠아리움: 제휴 1 + 공식 1, 제휴 있음")
 check(sum(1 for b in out["aquarium_links"] if b.get("official")) == 1, "아쿠아리움 공식 안내 링크 official=true")

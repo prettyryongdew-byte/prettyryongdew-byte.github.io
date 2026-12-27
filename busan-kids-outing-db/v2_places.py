@@ -60,6 +60,23 @@ NEW_PLACES = [
         visited=True, affiliateKey=None, blogUrl=None, blogLabel=None,
         reviewStatus=None, reviewPending=True,
     ),
+    dict(
+        id="jeonggwan-museum",
+        name="정관박물관",
+        address="부산 기장군 정관읍 정관중앙로 122",
+        region="부산 기장·해운대",
+        type="무료 실내",
+        isPaid=False,
+        stroller="미확인",
+        parking="무료",
+        pet="미확인",
+        ageFit="두 돌 추천",
+        priceNote="관람료 무료 · 화~일 09:00~18:00(입장 마감 17:00) · 매주 월요일·1월 1일 휴관 · 주차 무료 · 어린이체험실(3층)은 사전예약제(회차당 25명·보호자 포함·45분)",
+        summary="정관신도시 옆 삼국시대 생활사 박물관. 특별전 「갯마을, 기장의 바다」와 상설전시, 3층 어린이체험실까지 무료.",
+        source="스마트케이맘 후기 /177 · 2026-12-27 방문 기록",
+        visited=True, affiliateKey=None, blogUrl=None, blogLabel=None,
+        reviewStatus=None, reviewPending=False,
+    ),
 ]
 
 
@@ -349,5 +366,15 @@ V2 = {
             "가구 모서리 마감과 커버 없는 콘센트가 있다 — 15개월이면 손 닿는 곳을 미리 살핀다.",
         ],
         reviewUrl=None,
+    ),
+    "jeonggwan-museum": dict(
+        conclusion="우연히 들른 무료 박물관인데 1시간 반 동안 구석구석 봤다. 바다 기획전과 상설전시, 어린이체험실까지 — 비 오는 날 두 돌과 가기 좋다.",
+        visitMeta="2026.12.27(일) 오후 2시쯤 · 22개월 쌍둥이",
+        tips=[
+            "관람료·주차 무료. 화~일 09:00~18:00(입장 마감 17:00), 매주 월요일·1월 1일 휴관.",
+            "어린이체험실(3층)은 사전예약제, 회차당 25명(보호자 포함)·45분 — 이날은 운 좋게 남은 자리로 들어갔다.",
+            "특별전 「갯마을, 기장의 바다」 2026.9.8~2027.3.1. 해녀 잠수 영상과 바닷속 미디어아트, 해녀 적성검사 버튼이 있다.",
+        ],
+        reviewUrl="https://smart-kmom.tistory.com/177",
     ),
 }
