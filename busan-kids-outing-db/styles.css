@@ -147,3 +147,80 @@ footer.site .foot-links a { display: inline-flex; align-items: center; min-heigh
   .hero h1 { font-size: 32px; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
 }
+
+/* ===== v2: 직접 다녀옴/가볼 후보 · 상세 모달 · 공유 · 토스트 ===== */
+.kpi .cell.visited-cell { background: var(--teal-soft); border-color: #bfdcd5; }
+.kpi .cell.visited-cell .num { color: var(--teal); }
+
+.badge.visited { background: var(--teal); color: #fff; }
+.badge.candidate { background: #f1efe8; color: #6b6f69; border: 1px dashed #cfcabb; }
+.badge.sm { font-size: 10px; padding: 2px 6px; margin-left: 4px; vertical-align: middle; }
+
+.chip.seg { font-size: 13.5px; }
+.chip.visited-chip[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); }
+.count-filter { color: var(--teal); font-weight: 700; }
+
+.card.is-visited { border-color: #b9d9d2; box-shadow: 0 10px 24px -18px rgba(15, 92, 92, .55); }
+.card.is-visited::before { content: ""; display: block; height: 3px; margin: -14px -14px 2px; border-radius: var(--radius) var(--radius) 0 0; background: linear-gradient(90deg, var(--teal), var(--sage)); }
+.card.is-candidate h3 .card-title { color: #2b3a35; }
+.card h3 .card-title { color: inherit; text-decoration: none; }
+.card h3 .card-title:hover { text-decoration: underline; }
+.visit-meta { margin: 0; font-size: 12px; font-weight: 700; color: var(--teal-dark); }
+.card .summary.conclusion { font-weight: 700; color: #163a36; }
+.tips-count { margin: 0; font-size: 11.5px; font-weight: 700; color: #7a6a3d; }
+
+.btn.official { background: #fff; border-color: #b9d9d2; color: var(--teal-dark); }
+.btn.official:hover { border-color: var(--teal); }
+.btn .no-aff, .no-aff { font-weight: 500; font-size: 10.5px; color: var(--muted); }
+.btn.detail-btn { background: var(--sage-soft); border-color: #cfdcd2; }
+.official-note { margin: 2px 0 0; font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+td.name .table-name { border: 0; background: transparent; padding: 0; font: inherit; font-weight: 700; color: inherit; text-align: left; }
+td.name .table-name:hover { text-decoration: underline; }
+tr.row-visited td.name { box-shadow: inset 3px 0 0 var(--teal); }
+button.mini-detail { font-size: 11.5px; padding: 3px 7px; border-radius: 8px; border: 1px solid #b9d9d2; background: var(--teal-soft); color: var(--teal-dark); white-space: nowrap; }
+
+/* 상세 모달 */
+body.modal-open { overflow: hidden; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(16, 32, 28, .55); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+.modal-card { position: relative; width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; background: var(--paper); border-radius: 20px 20px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px rgba(0, 0, 0, .25); }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.modal-close { border: 1px solid var(--line); background: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; line-height: 1; color: var(--muted); flex: 0 0 auto; }
+.modal-card h2 { margin: 10px 0 6px; font-size: 20px; line-height: 1.3; letter-spacing: -.3px; }
+.modal-visit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 12.5px; }
+.modal-summary { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--teal-soft); color: #123b37; font-size: 14px; font-weight: 700; line-height: 1.55; }
+.modal-section { margin: 12px 0; }
+.modal-section h3 { margin: 0 0 6px; font-size: 13px; color: var(--teal-dark); }
+.tips { margin: 0; padding-left: 20px; display: grid; gap: 5px; font-size: 13.5px; color: #25332f; }
+.tips li { line-height: 1.55; }
+.modal-desc { margin: 10px 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.modal-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.modal-meta > div { background: #faf8f2; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; }
+.modal-meta > div.wide { grid-column: 1 / -1; }
+.modal-meta dt { font-size: 11px; color: var(--muted); }
+.modal-meta dd { margin: 2px 0 0; font-size: 12.5px; font-weight: 600; }
+.modal-price { margin: 8px 0; }
+.booking-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.booking-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.booking-label { font-size: 11.5px; color: var(--muted); }
+.modal-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.share-box { margin-top: 10px; background: #f7f5ef; border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px; }
+.share-url { font-size: 11.5px; color: var(--muted); word-break: break-all; user-select: all; }
+
+/* 토스트 */
+.toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); z-index: 120; background: #143a36; color: #fff; font-size: 13px; font-weight: 700; padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.home-tip { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; background: var(--teal-soft); color: var(--teal-dark); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px; }
+.home-tip b { font-size: 13px; }
+.home-tip span { color: #3d5c55; }
+
+@media (min-width: 721px) {
+  .modal-backdrop { align-items: center; padding: 24px; }
+  .modal-card { border-radius: 20px; padding: 22px 26px 24px; max-height: 88vh; }
+}
+@media (max-width: 720px) {
+  .card.is-visited::before { margin: -14px -14px 2px; }
+  .modal-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal-card h2 { font-size: 18px; }
+}

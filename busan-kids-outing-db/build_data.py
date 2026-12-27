@@ -8,7 +8,10 @@
       smart-kmom.tistory.com 공개 글 (HTTP 200 확인: 58·140·143·144·145·148·150·154·174)
 원칙: 확인되지 않은 값은 미확인/null. 가짜 후기·가격 창작 금지.
 """
-import json, urllib.parse, os
+import json, urllib.parse, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import v2_places  # noqa: E402  (v2: 실방문 상세·공유 후기 URL·신규 실방문 3곳)
 
 OUT = os.path.join(os.path.dirname(__file__), "data", "places.json")
 
@@ -451,9 +454,56 @@ aff_js = open(os.path.join(os.path.dirname(__file__), "affiliate-config.js"), en
 verified = set(re.findall(r'^\s*"([a-z0-9\-]+)":\s*\{\s*verified:\s*true', aff_js, flags=re.M))
 # 키는 줄 시작이 아닐 수도 있어 단순 파싱
 def parse_entry(key):
-    m = re.search(r'"%s"\s*:\s*\{([^}]*)\}' % re.escape(key), aff_js)
+    # v2: bookingLinks 배열(중괄호 중첩)을 지원하기 위해 균형 중괄호로 항목 본문을 잘라낸다.
+    m = re.search(r'"%s"\s*:\s*\{' % re.escape(key), aff_js)
     if not m: return False
-    return 'verified: true' in m.group(1) or 'verified:true' in m.group(1)
+    i = m.end() - 1
+    depth = 0
+    for j in range(i, len(aff_js)):
+        if aff_js[j] == '{': depth += 1
+        elif aff_js[j] == '}':
+            depth -= 1
+            if depth == 0:
+                body = aff_js[i + 1:j]
+                break
+    else:
+        return False
+    # 최상위 verified만 본다 (bookingLinks 안의 verified는 제휴 아님·공식 링크일 수 있음)
+    head = body.split('bookingLinks', 1)[0]
+    return bool(re.search(r'verified\s*:\s*true', head))
+
+# ---------------------------------------------------------------
+# v2: 신규 실방문 3곳 추가 + 실방문 상세(conclusion→summary, desc, visitMeta, tips, reviewUrl)
+for item in v2_places.NEW_PLACES:
+    add(**item)
+
+for p in P:
+    p.setdefault("address", "")
+    p.setdefault("affiliateKey", None)
+    p.setdefault("blogUrl", None)
+    p.setdefault("blogLabel", None)
+    p.setdefault("reviewStatus", None)
+    p.setdefault("reviewPending", False)
+    p.setdefault("visited", False)
+    p["desc"] = None
+    p["visitMeta"] = None
+    p["tips"] = []
+    p["reviewUrl"] = None
+    v = v2_places.V2.get(p["id"])
+    if v is not None:
+        # 기존 summary는 desc로 보존하고, v2 summary(한 줄 결론)로 교체
+        p["desc"] = v.get("desc") or p["summary"]
+        p["summary"] = v["conclusion"]
+        p["visitMeta"] = v.get("visitMeta")
+        p["tips"] = v.get("tips") or []
+        p["reviewUrl"] = v.get("reviewUrl")
+        for k in ("address", "stroller", "parking", "pet", "priceNote", "reviewPending"):
+            if k in v:
+                p[k] = v[k]
+        if p["reviewUrl"]:
+            # HTTP 200 확인된 공개 후기만 reviewUrl로 (blogUrl과 동일 글)
+            p["reviewPending"] = False
+            p["reviewStatus"] = "실후기"
 
 for p in P:
     p["affiliateVerified"] = bool(p["affiliateKey"] and parse_entry(p["affiliateKey"]))
@@ -485,6 +535,8 @@ json.dump(P, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 # 요약
 from collections import Counter
 print("total", len(P))
+print("visited", sum(1 for p in P if p["visited"]), "candidates", sum(1 for p in P if not p["visited"]))
+print("reviewUrl", sum(1 for p in P if p.get("reviewUrl")), "tips-filled", sum(1 for p in P if p.get("tips")))
 print("regions", Counter(p["region"] for p in P))
 print("types", Counter(p["type"] for p in P))
 print("paid", Counter(str(p["isPaid"]) for p in P))

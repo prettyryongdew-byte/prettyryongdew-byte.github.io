@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>부산·경남 아기랑 나들이 비교 DB | 두 돌 쌍둥이 다녀온 곳·무료 실내·체험·숙소 한눈에</title>
-<meta name="description" content="부산·경남 아기랑 나들이 비교 DB — 두 돌 쌍둥이와 다녀온 곳, 마스터북 27곳, 나만의_DB 42곳을 한 장에. 지역·유료/무료·유모차·주차·반려견·실후기 필터와 카드/비교 표 전환, 지도·스마트케이맘 후기·제휴 예매 링크.">
+<title>부산·경남 아기랑 나들이 비교 DB | 직접 다녀온 곳·가볼 후보·무료 실내·체험·숙소 한눈에</title>
+<meta name="description" content="부산·경남 아기랑 나들이 비교 DB — 두 돌 쌍둥이와 직접 다녀온 곳(한 줄 결론·방문 시점·꿀팁 3줄)과 가볼 후보를 한 장에. 지역·방문 여부(직접 다녀옴만)·유료/무료·유모차·주차·반려견·실후기 필터, 장소별 상세 공유 링크, 지도·스마트케이맘 후기·제휴 예매·공식 안내 링크.">
 <meta name="theme-color" content="#0f5c5c">
 <meta property="og:title" content="부산·경남 아기랑 나들이 비교 DB">
-<meta property="og:description" content="총 107곳 · 실후기 · 무료 실내 · 유료 체험·숙소를 조건으로 골라 보는 모바일 나들이 비교 페이지.">
+<meta property="og:description" content="직접 다녀옴과 가볼 후보를 나눠 보는 모바일 나들이 비교 페이지. 장소마다 한 줄 결론·방문 시점·꿀팁 3줄과 공유 링크.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🗺️%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
@@ -19,7 +19,7 @@
 <div class="ftc-banner" role="note" aria-label="제휴 링크 고지">
   <div class="inner">
     <span class="ico" aria-hidden="true">⚖️</span>
-    <span><b>공정위 고지</b> · 이 페이지의 일부 예매·숙소 링크는 제휴(세시간전 등) 링크로, 이용 시 일정 수수료를 제공받을 수 있습니다. 구매자가 지불하는 가격에는 영향을 주지 않습니다.</span>
+    <span><b>공정위 고지</b> · 이 페이지의 일부 예매·숙소 링크는 제휴(세시간전 등) 링크로, 이용 시 일정 수수료를 제공받을 수 있습니다. 구매자가 지불하는 가격에는 영향을 주지 않습니다. ‘공식 안내 (제휴 아님)’ 버튼은 제휴 링크가 아닙니다.</span>
   </div>
 </div>
 
@@ -27,12 +27,12 @@
   <div class="wrap">
     <p class="eyebrow">부산·경남 · 2026-12-27 기준 · 22~23개월 남매 쌍둥이 가족</p>
     <h1>부산·경남 아기랑 나들이 비교 DB</h1>
-    <p class="lead">하원 후 10분 코스부터 주말 체험·전시·숙소까지, 실제로 다녀온 기록과 저장해 둔 후보만 모았습니다. 확인되지 않은 값은 <b>미확인</b>으로 두었고, 후기 버튼은 스마트케이맘에 지금 공개된 글만 연결합니다.</p>
+    <p class="lead">하원 후 10분 코스부터 주말 체험·전시·숙소까지. <b>✓ 직접 다녀옴</b>은 실제 방문 기록에 근거해 한 줄 결론·방문 시점·꿀팁 3줄을 담았고, <b>가볼 후보</b>는 확인된 기본 정보만 보여 드립니다. 확인되지 않은 값은 <b>미확인</b>으로 두었고, 후기 버튼은 스마트케이맘에 지금 공개된 글만 연결합니다.</p>
     <div class="kpi" id="kpi" aria-live="polite">
       <div class="cell"><div class="num">–</div><div class="lbl">총 수록 장소</div></div>
-      <div class="cell"><div class="num">–</div><div class="lbl">실후기 있는 곳</div></div>
+      <div class="cell visited-cell"><div class="num">–</div><div class="lbl">✓ 직접 다녀옴</div></div>
+      <div class="cell"><div class="num">–</div><div class="lbl">가볼 후보</div></div>
       <div class="cell"><div class="num">–</div><div class="lbl">예매/제휴 연결</div></div>
-      <div class="cell"><div class="num">–</div><div class="lbl">무료 장소</div></div>
     </div>
   </div>
 </header>
@@ -41,8 +41,16 @@
 
   <section class="controls" aria-label="검색과 필터">
     <div class="search-row">
-      <input id="q" type="search" inputmode="search" placeholder="장소명·키워드 검색 (예: 피아크, 무료, 수유실)" aria-label="장소명·키워드 검색" autocomplete="off">
+      <input id="q" type="search" inputmode="search" placeholder="장소명·키워드 검색 (예: 피아크, 무료, 수유실, 꿀팁)" aria-label="장소명·키워드 검색" autocomplete="off">
       <button type="button" id="resetBtn" class="btn-reset">초기화</button>
+    </div>
+
+    <div class="chip-scroll">
+      <p class="chip-label">방문 여부</p>
+      <div class="chips" id="visitedToggle" role="group" aria-label="방문 여부 필터">
+        <button type="button" class="chip seg" data-visited="all" aria-pressed="true">전체</button>
+        <button type="button" class="chip seg visited-chip" data-visited="only" aria-pressed="false">✓ 직접 다녀옴만</button>
+      </div>
     </div>
 
     <div class="chip-scroll">
@@ -87,6 +95,10 @@
   <p class="empty hide" id="empty">조건에 맞는 장소가 없습니다. 필터를 줄이거나 초기화를 눌러 보세요.</p>
 
   <footer class="site">
+    <div class="home-tip" role="note">
+      <b>📲 홈 화면에 추가하면 앱처럼 쓸 수 있어요</b>
+      <span>아이폰 사파리: 공유(□↑) → ‘홈 화면에 추가’ · 안드로이드 크롬: 오른쪽 위 ⋮ → ‘홈 화면에 추가’</span>
+    </div>
     <div class="foot-links">
       <a href="https://smart-kmom.tistory.com" target="_blank" rel="noopener">스마트케이맘 블로그</a>
       <a href="https://smart-kmom.tistory.com/58" target="_blank" rel="noopener">부산 실내 아이와 가볼만한곳 5곳</a>
@@ -94,7 +106,7 @@
     </div>
     <div class="foot-disclosure">
       <b>제휴·정보 정정 안내</b><br>
-      이 페이지의 일부 예매·숙소 링크는 제휴(세시간전 등) 링크로, 이용 시 일정 수수료를 제공받을 수 있습니다. 구매자가 지불하는 가격에는 영향을 주지 않습니다. 제휴 여부는 추천 순서와 무관합니다.
+      이 페이지의 일부 예매·숙소 링크는 제휴(세시간전 등) 링크로, 이용 시 일정 수수료를 제공받을 수 있습니다. 구매자가 지불하는 가격에는 영향을 주지 않습니다. 제휴 여부는 추천 순서와 무관합니다. ‘공식 안내 (제휴 아님)’ 버튼은 제휴 링크가 아니라 공식 홈페이지 안내입니다.
       장소 정보가 달라졌다면 스마트케이맘 <a href="https://smart-kmom.tistory.com/pages/Contact" target="_blank" rel="noopener">Contact</a>로 알려 주세요.
     </div>
     <p style="margin-top:10px">
@@ -103,6 +115,12 @@
     </p>
   </footer>
 </main>
+
+<!-- 장소 상세 모달 (해시 라우팅 #p/{id}) -->
+<div class="modal-backdrop hide" id="modal" role="presentation">
+  <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="padding:16px">이 페이지는 검색·필터에 JavaScript를 사용합니다. 스크립트를 허용해 주세요.</p></noscript>
 <script src="app.js"></script>
