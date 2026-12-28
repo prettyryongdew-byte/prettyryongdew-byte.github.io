@@ -60,10 +60,19 @@ for pid in ("geumjeong-library", "children-creative-edu", "national-maritime-mus
 check(by_id["ulsan-sangsangplay"]["nursing"] == "없음" and by_id["ulsan-sangsangplay"]["diaper"] == "없음", "상상플레이: 수유실·기저귀교환대 없음")
 check(by_id["gyeongju-bress"]["diaper"] == "없음" and by_id["gyeongju-bress"]["nursing"] is None, "브레스커피웍스: 기저귀 갈이대 없음(수유실 미확인)")
 check(by_id["p-ark-fruit"]["nursing"] is None and by_id["p-ark-fruit"]["diaper"] is None, "피아크: 수유실·기저귀교환대 미확인(null)")
-check(sum(1 for p in places if p["nursing"] == "있음") == 9 and sum(1 for p in places if p["nursing"] == "없음") == 1,
-      "수유실 있음 9·없음 1 (나머지 미확인)")
-check(sum(1 for p in places if p["diaper"] == "있음") == 3 and sum(1 for p in places if p["diaper"] == "없음") == 2,
-      "기저귀교환대 있음 3·없음 2 (나머지 미확인)")
+check(sum(1 for p in places if p["nursing"] == "있음") == 18 and sum(1 for p in places if p["nursing"] == "없음") == 1,
+      "수유실 있음 18·없음 1 (나머지 미확인)")
+check(sum(1 for p in places if p["diaper"] == "있음") == 11 and sum(1 for p in places if p["diaper"] == "없음") == 2,
+      "기저귀교환대 있음 11·없음 2 (나머지 미확인)")
+# ── v2.2: TourAPI·부산시 공식·공공데이터포털로 1차 확인한 9곳 ──
+for pid in ("busan-library-kkumtteurak", "busan-moca-bookforest", "national-fisheries-museum",
+            "busan-marine-natural-history", "jeonggwan-museum", "haeundae-aquarium",
+            "lotte-world-busan", "lotte-dept-gwangbok"):
+    check(by_id[pid]["nursing"] == "있음" and by_id[pid]["diaper"] == "있음", "v2.2 수유실·기저귀교환대 있음: " + pid)
+check(by_id["nakdong-eco-center"]["nursing"] == "있음" and by_id["nakdong-eco-center"]["diaper"] is None,
+      "v2.2 낙동강하구에코센터: 수유실 있음(부산시 공식)·기저귀교환대 null 유지")
+check(by_id["gijang-beaumonde"]["nursing"] is None and by_id["gijang-beaumonde"]["diaper"] is None,
+      "v2.2 확인 안 된 곳은 null 유지(보몽드)")
 # 참고 시세 (가족숙소·체험 공구 시세 DB)
 mk = {p["id"]: p.get("marketNote") for p in places if p.get("marketNote")}
 check(set(mk) == {"sono-calm-geoje", "hanwha-bellvista", "stay-objet", "songdo-spa-haesurang", "jangyu-spaland", "clubbd-oasis"},
@@ -102,6 +111,7 @@ check(all(b.get("official") is True for _, b in official_links), "공식 링크�
 check(all("bookingLinks" in v and isinstance(v["bookingLinks"], list) for v in links.values()), "모든 키가 bookingLinks 배열 구조")
 verified_keys = {k for k, v in links.items() if v.get("verified")}
 check(len(verified_keys) == 9, "최상위 verified: true 키 9개(제휴만)")
+check(cfg.get("asOf") == "2026-12-29", "affiliate-config.js asOf 2026-12-29 갱신")
 
 # ── 3) app.js 실행 (dukpy DOM 스텁) ─────────────────────────────────────────
 harness = r"""
@@ -186,6 +196,15 @@ out.card_park = B.cardHtml(B.placeById('p-ark-fruit'));
 out.card_sang = B.cardHtml(B.placeById('ulsan-sangsangplay'));
 out.card_sono = B.cardHtml(B.placeById('sono-calm-geoje'));
 out.card_clubbd = B.cardHtml(B.placeById('clubbd-oasis'));
+out.card_aqua = B.cardHtml(B.placeById('haeundae-aquarium'));
+out.card_moca = B.cardHtml(B.placeById('busan-moca-bookforest'));
+out.card_fisheries = B.cardHtml(B.placeById('national-fisheries-museum'));
+out.card_marine = B.cardHtml(B.placeById('busan-marine-natural-history'));
+out.card_jeonggwan = B.cardHtml(B.placeById('jeonggwan-museum'));
+out.card_lotteworld = B.cardHtml(B.placeById('lotte-world-busan'));
+out.card_lottedep = B.cardHtml(B.placeById('lotte-dept-gwangbok'));
+out.detail_library = B.detailHtml(B.placeById('busan-library-kkumtteurak'));
+out.detail_nakdong = B.detailHtml(B.placeById('nakdong-eco-center'));
 out.detail_sono = B.detailHtml(B.placeById('sono-calm-geoje'));
 out.detail_arte = B.detailHtml(B.placeById('gyeongju-arte-kidspark'));
 out.detail_park = B.detailHtml(B.placeById('p-ark-fruit'));
@@ -278,11 +297,11 @@ check("직접 다녀옴" in out["table"] and "가볼 후보" in out["table"] and
 # ── v2.1 UI 검증: 수유실·기저귀교환대 필터·표시, 참고 시세, 새 후기 ─────────
 check('data-cond="nursing"' in out["condChips"] and 'data-cond="diaper"' in out["condChips"] and "수유실 있음" in out["condChips"] and "기저귀교환대 있음" in out["condChips"],
       "조건 칩에 수유실 있음·기저귀교환대 있음 추가")
-check(out["n_nursing"] == 9, "수유실 있음 필터 → 9곳 (미확인 제외)")
-check(out["n_diaper"] == 3, "기저귀교환대 있음 필터 → 3곳 (미확인 제외)")
-check(out["n_nursing_diaper"] == 3, "수유실 + 기저귀교환대 AND → 3곳")
-check(out["n_q_nursing"] == 11, "검색 '수유실' → 11곳(있음 9·없음 1·금샘 팁)")
-check(out["n_q_diaper"] == 6, "검색 '기저귀교환대' → 6곳(있음 3·없음 2·금샘 팁)")
+check(out["n_nursing"] == 18, "수유실 있음 필터 → 18곳 (미확인 제외)")
+check(out["n_diaper"] == 11, "기저귀교환대 있음 필터 → 11곳 (미확인 제외)")
+check(out["n_nursing_diaper"] == 11, "수유실 + 기저귀교환대 AND → 11곳")
+check(out["n_q_nursing"] == 20, "검색 '수유실' → 20곳(있음 18·없음 1·금샘 팁)")
+check(out["n_q_diaper"] == 14, "검색 '기저귀교환대' → 14곳(있음 11·없음 2·금샘 팁)")
 check("🍼 수유실 <b>있음</b>" in out["card_arte"] and "🧷 기저귀교환대 <b>있음</b>" in out["card_arte"], "카드에 수유실·기저귀교환대 있음 표시")
 check("🍼 수유실 <b>미확인</b>" in out["card_park"] and "🧷 기저귀교환대 <b>미확인</b>" in out["card_park"], "미확인은 카드에 미확인 표시")
 check("🍼 수유실 <b>없음</b>" in out["card_sang"] and "🧷 기저귀교환대 <b>없음</b>" in out["card_sang"], "없음도 카드에 표시")
@@ -295,6 +314,16 @@ check("🏷️ 참고 시세</h3>" in out["detail_sono"] and "여기어때 기�
 check("참고 시세" not in out["detail_park"], "참고 시세 없는 곳은 섹션 없음")
 check("252,000원" in out["detail_hanwha"] or "277,000원" in out["detail_hanwha"], "벨버디어 상세에 참고 시세")
 check("https://smart-kmom.tistory.com/152" in out["detail_charseong"] and "꿀팁 3줄" in out["detail_charseong"], "차성아트홀 상세: 후기 /152·꿀팁 3줄")
+# v2.2: 새로 채운 곳의 카드·상세 표시
+check("🍼 수유실 <b>있음</b>" in out["card_aqua"] and "🧷 기저귀교환대 <b>있음</b>" in out["card_aqua"], "v2.2 카드: 씨라이프 부산 수유실·기저귀교환대 있음")
+check("<dt>🍼 수유실</dt><dd>있음</dd>" in out["detail_library"] and "<dt>🧷 기저귀교환대</dt><dd>있음</dd>" in out["detail_library"], "v2.2 상세: 부산도서관 꿈뜨락 수유실·기저귀교환대 있음")
+check("<dt>🍼 수유실</dt><dd>있음</dd>" in out["detail_nakdong"] and "<dt>🧷 기저귀교환대</dt><dd>미확인</dd>" in out["detail_nakdong"], "v2.2 상세: 낙동강하구에코센터 수유실 있음·기저귀교환대 미확인")
+check("🍼 수유실 <b>있음</b>" in out["card_moca"] and "🧷 기저귀교환대 <b>있음</b>" in out["card_moca"], "v2.2 카드: 부산현대미술관 수유실·기저귀교환대 있음")
+check("🍼 수유실 <b>있음</b>" in out["card_fisheries"] and "🧷 기저귀교환대 <b>있음</b>" in out["card_fisheries"], "v2.2 카드: 국립수산과학관 수유실·기저귀교환대 있음")
+check("🍼 수유실 <b>있음</b>" in out["card_marine"] and "🧷 기저귀교환대 <b>있음</b>" in out["card_marine"], "v2.2 카드: 부산해양자연사박물관 수유실·기저귀교환대 있음")
+check("🍼 수유실 <b>있음</b>" in out["card_jeonggwan"] and "🧷 기저귀교환대 <b>있음</b>" in out["card_jeonggwan"], "v2.2 카드: 정관박물관 수유실·기저귀교환대 있음")
+check("🍼 수유실 <b>있음</b>" in out["card_lotteworld"] and "🧷 기저귀교환대 <b>있음</b>" in out["card_lotteworld"], "v2.2 카드: 롯데월드 어드벤처 부산 수유실·기저귀교환대 있음")
+check("🍼 수유실 <b>있음</b>" in out["card_lottedep"], "v2.2 카드: 롯데백화점 광복점 수유실 있음")
 
 # ── 4) index.html 검증 ──────────────────────────────────────────────────────
 check("공정위 고지" in html and "ftc-banner" in html, "상단 고정 공정위 고지 배너")

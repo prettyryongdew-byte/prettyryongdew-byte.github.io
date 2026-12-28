@@ -8,6 +8,7 @@
       smart-kmom.tistory.com 공개 글 (HTTP 200 확인: 58·140·143·144·145·148·150·152·154·156·174·177)
 원칙: 확인되지 않은 값은 미확인/null. 가짜 후기·가격 창작 금지.
 v2.1(2026-12-28): v2_places.V21_OVERRIDES/V21_FACILITIES/V21_MARKET — 수유실·기저귀교환대(개별 확인된 곳만)·참고 시세·최신 가격.
+v2.2(2026-12-29): v2_places.V22_FACILITIES — TourAPI·부산시 공식·공공데이터포털로 1차 확인된 9곳의 수유실·기저귀교환대 추가.
 """
 import json, urllib.parse, os, sys
 
@@ -532,6 +533,14 @@ for _pid, mk in v2_places.V21_MARKET.items():
     for p in P:
         if p["id"] == _pid:
             p["marketNote"] = mk["marketNote"]
+# v2.2: 1차 출처로 재확인한 수유실·기저귀교환대 추가 (확인된 키만 덮어쓰기, 나머지 null 유지)
+for _pid, fac in v2_places.V22_FACILITIES.items():
+    assert _pid in _ids, "V22_FACILITIES unknown id: " + _pid
+    for p in P:
+        if p["id"] == _pid:
+            for k, v in fac.items():
+                assert k in ("nursing", "diaper") and v in ("있음", "없음"), (k, v)
+                p[k] = v
 
 for p in P:
     p["affiliateVerified"] = bool(p["affiliateKey"] and parse_entry(p["affiliateKey"]))
