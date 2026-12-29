@@ -9,6 +9,7 @@
 원칙: 확인되지 않은 값은 미확인/null. 가짜 후기·가격 창작 금지.
 v2.1(2026-12-28): v2_places.V21_OVERRIDES/V21_FACILITIES/V21_MARKET — 수유실·기저귀교환대(개별 확인된 곳만)·참고 시세·최신 가격.
 v2.2(2026-12-29): v2_places.V22_FACILITIES — TourAPI·부산시 공식·공공데이터포털로 1차 확인된 9곳의 수유실·기저귀교환대 추가.
+v2.3(2026-12-30): v2_places.V23_FACILITIES·V23_OVERRIDES — /158 울진 왕피천공원·후보 3곳 추가, /159 거제 후기 연결, 수유실·기저귀교환대 11곳 추가.
 """
 import json, urllib.parse, os, sys
 
@@ -541,6 +542,20 @@ for _pid, fac in v2_places.V22_FACILITIES.items():
             for k, v in fac.items():
                 assert k in ("nursing", "diaper") and v in ("있음", "없음"), (k, v)
                 p[k] = v
+# v2.3: 가격 메모 최신화(/159) + 1차 출처로 재확인한 수유실·기저귀교환대 추가
+for _pid, ov in v2_places.V23_OVERRIDES.items():
+    assert _pid in _ids, "V23_OVERRIDES unknown id: " + _pid
+    for p in P:
+        if p["id"] == _pid:
+            for k, v in ov.items():
+                p[k] = v
+for _pid, fac in v2_places.V23_FACILITIES.items():
+    assert _pid in _ids, "V23_FACILITIES unknown id: " + _pid
+    for p in P:
+        if p["id"] == _pid:
+            for k, v in fac.items():
+                assert k in ("nursing", "diaper") and v in ("있음", "없음"), (k, v)
+                p[k] = v
 
 for p in P:
     p["affiliateVerified"] = bool(p["affiliateKey"] and parse_entry(p["affiliateKey"]))
@@ -581,3 +596,4 @@ print("review 실후기", sum(1 for p in P if p["reviewStatus"] == "실후기"),
 print("affiliate verified places", [(p["name"], p["affiliateKey"]) for p in P if p["affiliateVerified"]])
 print("stroller", Counter(p["stroller"] for p in P), "parking", Counter(p["parking"] for p in P), "pet", Counter(p["pet"] for p in P))
 print("nursing", Counter(str(p["nursing"]) for p in P), "diaper", Counter(str(p["diaper"]) for p in P), "marketNote", sum(1 for p in P if p.get("marketNote")))
+print("pending", sum(1 for p in P if p.get("reviewPending")), [p["id"] for p in P if p.get("reviewPending")])
