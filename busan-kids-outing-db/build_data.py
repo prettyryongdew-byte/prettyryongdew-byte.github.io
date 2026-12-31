@@ -11,6 +11,7 @@ v2.1(2026-12-28): v2_places.V21_OVERRIDES/V21_FACILITIES/V21_MARKET — 수유�
 v2.2(2026-12-29): v2_places.V22_FACILITIES — TourAPI·부산시 공식·공공데이터포털로 1차 확인된 9곳의 수유실·기저귀교환대 추가.
 v2.3(2026-12-30): v2_places.V23_FACILITIES·V23_OVERRIDES — /158 울진 왕피천공원·후보 3곳 추가, /159 거제 후기 연결, 수유실·기저귀교환대 11곳 추가.
 v2.4(2026-12-31): v2_places.V24_OVERRIDES·V24_FACILITIES — /160 통도사 서운암 후기 연결·주소/요금 메모 최신화, 1차 출처로 확인된 수유실·기저귀교환대 8곳 추가.
+v2.5(2027-01-01): v2_places.V25_OVERRIDES·V25_FACILITIES — /162 송도 스파 해수랑 후기 연결·요금/운영 메모 최신화, 1차 출처로 확인된 수유실·기저귀교환대 10곳 추가.
 """
 import json, urllib.parse, os, sys
 
@@ -566,6 +567,20 @@ for _pid, ov in v2_places.V24_OVERRIDES.items():
                 p[k] = v
 for _pid, fac in v2_places.V24_FACILITIES.items():
     assert _pid in _ids, "V24_FACILITIES unknown id: " + _pid
+    for p in P:
+        if p["id"] == _pid:
+            for k, v in fac.items():
+                assert k in ("nursing", "diaper") and v in ("있음", "없음"), (k, v)
+                p[k] = v
+# v2.5: /162 송도 스파 해수랑 후기 연결·가격 메모 최신화 + 1차 출처로 확인한 수유실·기저귀교환대 10곳
+for _pid, ov in v2_places.V25_OVERRIDES.items():
+    assert _pid in _ids, "V25_OVERRIDES unknown id: " + _pid
+    for p in P:
+        if p["id"] == _pid:
+            for k, v in ov.items():
+                p[k] = v
+for _pid, fac in v2_places.V25_FACILITIES.items():
+    assert _pid in _ids, "V25_FACILITIES unknown id: " + _pid
     for p in P:
         if p["id"] == _pid:
             for k, v in fac.items():
